@@ -84,6 +84,31 @@
   .drop .meta { font-size: 11.5px; color: #8b95a1; }
   .drop .change { font-size: 11.5px; color: #2563eb; margin-top: 2px; }
 
+  /* 口径选择 */
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg button {
+    height: 38px; padding: 0 18px;
+    font-size: 13px; font-family: inherit; font-weight: 500;
+    color: #4b5563; background: #fff;
+    border: 1px solid #dfe5ec; border-radius: 9px; cursor: pointer;
+    transition: color .15s, border-color .15s, background .15s;
+  }
+  .seg button:hover { border-color: #b9c6d6; }
+  .seg button.on {
+    color: #1d4ed8; background: #eff6ff;
+    border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+    font-weight: 600;
+  }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .unit { position: relative; }
+  .unit input[type="text"] { padding-right: 34px; }
+  .unit .u {
+    position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+    font-size: 13px; color: #9aa4b2; pointer-events: none;
+  }
+  .subnote { margin-top: 6px; font-size: 11.5px; line-height: 1.5; color: #9aa4b2; }
+  @media (max-width: 620px) { .two { grid-template-columns: 1fr; } }
+
   .submit {
     width: 100%; height: 48px; margin-top: 4px;
     font-size: 15px; font-weight: 600; font-family: inherit;
@@ -177,8 +202,42 @@
 
     <div class="row">
       <div>
+        <label class="lbl" for="pname">产品名称</label>
+        <input id="pname" type="text" placeholder="例如：木工角夹 8件装" maxlength="40" autocomplete="off" />
+      </div>
+
+      <div>
         <label class="lbl" for="asin">商品 ASIN</label>
         <input id="asin" type="text" placeholder="B09V366BDY" maxlength="12" autocomplete="off" spellcheck="false" />
+      </div>
+
+      <div>
+        <label class="lbl">产品阶段</label>
+        <div class="seg" id="seg">
+          <button type="button" data-v="新品期">新品期</button>
+          <button type="button" data-v="成熟期" class="on">成熟期</button>
+          <button type="button" data-v="老品期">老品期</button>
+        </div>
+        <div class="subnote" id="stageNote">新品期看订单与自然位 · 成熟期看 ACOS 平衡 · 老品期看利润与止血</div>
+      </div>
+
+      <div class="two">
+        <div>
+          <label class="lbl" for="tacos">目标 ACOS</label>
+          <div class="unit">
+            <input id="tacos" type="text" inputmode="decimal" placeholder="25" maxlength="5" autocomplete="off" />
+            <span class="u">%</span>
+          </div>
+          <div class="subnote">你自己定的考核线</div>
+        </div>
+        <div>
+          <label class="lbl" for="bacos">盈亏平衡 ACOS</label>
+          <div class="unit">
+            <input id="bacos" type="text" inputmode="decimal" placeholder="23" maxlength="5" autocomplete="off" />
+            <span class="u">%</span>
+          </div>
+          <div class="subnote">低于这条线就在亏钱；留空就按目标线算</div>
+        </div>
       </div>
 
       <div>
@@ -206,14 +265,15 @@
       <table>
         <thead>
           <tr>
-            <th style="width:120px">提交时间</th>
-            <th style="width:130px">ASIN</th>
-            <th style="width:110px">状态</th>
-            <th>报告</th>
+            <th style="width:110px">提交时间</th>
+            <th>产品</th>
+            <th style="width:120px">ASIN</th>
+            <th style="width:100px">状态</th>
+            <th style="width:90px">报告</th>
           </tr>
         </thead>
         <tbody id="tbody">
-          <tr><td colspan="4"><div class="empty">正在读取…</div></td></tr>
+          <tr><td colspan="5"><div class="empty">正在读取…</div></td></tr>
         </tbody>
       </table>
     </div>
@@ -232,7 +292,11 @@
   var el = {
     whoami: document.getElementById('whoami'),
     logout: document.getElementById('logout'),
+    pname: document.getElementById('pname'),
     asin: document.getElementById('asin'),
+    seg: document.getElementById('seg'),
+    tacos: document.getElementById('tacos'),
+    bacos: document.getElementById('bacos'),
     drop: document.getElementById('drop'),
     dropText: document.getElementById('dropText'),
     dropSub: document.getElementById('dropSub'),
@@ -247,6 +311,7 @@
   var picked = null;      // File
   var busy = false;
   var timer = null;
+  var stage = '成熟期';   // 产品阶段
 
   /* ---------- 小工具 ---------- */
   function show(kind, text) {
@@ -338,8 +403,16 @@
     takeFile(f);
   });
 
-  /* ---------- ASIN ---------- */
+  /* ---------- 表单值 ---------- */
   function asinValue() { return (el.asin.value || '').trim().toUpperCase(); }
+  function nameValue() { return (el.pname.value || '').trim(); }
+  function pctValue(inp) {
+    var raw = (inp.value || '').trim().replace(/[%％\s]/g, '');
+    if (!raw) return null;
+    var n = Number(raw);
+    if (!isFinite(n) || n <= 0 || n > 100) return NaN;
+    return n;
+  }
   function checkReady() {
     el.submit.disabled = busy || !picked || asinValue().length < 9;
   }
@@ -349,13 +422,41 @@
     checkReady();
   });
 
+  /* ---------- 产品阶段 ---------- */
+  function paintStage() {
+    Array.prototype.forEach.call(el.seg.querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-v') === stage);
+    });
+  }
+  Array.prototype.forEach.call(el.seg.querySelectorAll('button'), function (b) {
+    b.addEventListener('click', function () {
+      stage = b.getAttribute('data-v') || '成熟期';
+      paintStage();
+      try { localStorage.setItem('last_stage', stage); } catch (e) {}
+    });
+  });
+
   /* ---------- 提交 ---------- */
   el.submit.addEventListener('click', function () {
     if (busy) return;
     var asin = asinValue();
+    if (!nameValue()) {
+      show('err', '先填「产品名称」，报告和列表都靠它区分，别只留 ASIN。');
+      el.pname.focus();
+      return;
+    }
     if (!/^[A-Z0-9]{10}$/.test(asin)) {
       show('err', 'ASIN 应该是 10 位字母数字（例如 B09V366BDY）。');
       return;
+    }
+    var tacos = pctValue(el.tacos);
+    var bacos = pctValue(el.bacos);
+    if (isNaN(tacos)) { show('err', '目标 ACOS 只能填 0–100 之间的数字，例如 25。'); return; }
+    if (isNaN(bacos)) { show('err', '盈亏平衡 ACOS 只能填 0–100 之间的数字，留空也可以。'); return; }
+    if (tacos === null) tacos = 25;
+    if (bacos !== null && bacos > tacos) {
+      // 盈亏线高于目标线是矛盾口径，提醒但不拦
+      show('info', '提醒：盈亏平衡 ACOS 高于目标 ACOS，说明这条线本身就在亏钱，建议先核对成本。');
     }
     if (!picked) { show('err', '还没选报表文件。'); return; }
     if (!user) { show('err', '登录状态丢了，刷新页面重新登录。'); return; }
@@ -377,7 +478,11 @@
         return sb.from('tasks').insert({
           id: id,
           user_id: user.id,
+          product_name: nameValue(),
           asin: asin,
+          stage: stage,
+          target_acos: tacos,
+          breakeven_acos: bacos,
           report_path: path,
           status: '待处理'
         });
@@ -421,6 +526,23 @@
     tdTime.textContent = fmtTime(t.created_at);
     tdTime.className = 'muted';
 
+    var tdName = document.createElement('td');
+    var nm = document.createElement('div');
+    nm.textContent = t.product_name || '—';
+    nm.style.fontWeight = '600';
+    tdName.appendChild(nm);
+    var bits = [];
+    if (t.stage) bits.push(t.stage);
+    if (t.target_acos != null) bits.push('目标 ' + t.target_acos + '%');
+    if (t.breakeven_acos != null) bits.push('盈亏 ' + t.breakeven_acos + '%');
+    if (bits.length) {
+      var meta = document.createElement('div');
+      meta.className = 'subnote';
+      meta.style.marginTop = '2px';
+      meta.textContent = bits.join(' · ');
+      tdName.appendChild(meta);
+    }
+
     var tdAsin = document.createElement('td');
     tdAsin.textContent = t.asin || '—';
     tdAsin.className = 'mono';
@@ -454,6 +576,7 @@
     }
 
     tr.appendChild(tdTime);
+    tr.appendChild(tdName);
     tr.appendChild(tdAsin);
     tr.appendChild(tdStatus);
     tr.appendChild(tdReport);
@@ -468,7 +591,7 @@
     if (!lastItems.length) {
       var tr = document.createElement('tr');
       var td = document.createElement('td');
-      td.colSpan = 4;
+      td.colSpan = 5;
       td.innerHTML = '<div class="empty">还没有任务。上面填 ASIN、传报表，就能提交第一个。</div>';
       tr.appendChild(td);
       el.tbody.appendChild(tr);
@@ -480,7 +603,7 @@
   function loadList() {
     if (!user) return Promise.resolve();
     return sb.from('tasks')
-      .select('id,asin,status,error,report_url,created_at')
+      .select('id,product_name,asin,stage,target_acos,breakeven_acos,status,error,report_url,created_at')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .limit(50)
@@ -489,7 +612,7 @@
           el.tbody.innerHTML = '';
           var tr = document.createElement('tr');
           var td = document.createElement('td');
-          td.colSpan = 4;
+          td.colSpan = 5;
           td.innerHTML = '<div class="empty">读取任务失败：' + (res.error.message || '') + '</div>';
           tr.appendChild(td);
           el.tbody.appendChild(tr);
@@ -501,7 +624,7 @@
         el.tbody.innerHTML = '';
         var tr = document.createElement('tr');
         var td = document.createElement('td');
-        td.colSpan = 4;
+        td.colSpan = 5;
         td.innerHTML = '<div class="empty">读取任务出错：' + (err && err.message ? err.message : err) + '</div>';
         tr.appendChild(td);
         el.tbody.appendChild(tr);
@@ -536,9 +659,26 @@
     try {
       var last = localStorage.getItem('last_asin');
       if (last && !el.asin.value) el.asin.value = last;
+      var ln = localStorage.getItem('last_pname');
+      if (ln && !el.pname.value) el.pname.value = ln;
+      var ls = localStorage.getItem('last_stage');
+      if (ls) { stage = ls; paintStage(); }
+      var lt = localStorage.getItem('last_tacos');
+      if (lt && !el.tacos.value) el.tacos.value = lt;
+      var lb = localStorage.getItem('last_bacos');
+      if (lb && !el.bacos.value) el.bacos.value = lb;
     } catch (e) {}
     el.asin.addEventListener('blur', function () {
       try { if (asinValue()) localStorage.setItem('last_asin', asinValue()); } catch (e) {}
+    });
+    el.pname.addEventListener('blur', function () {
+      try { if (nameValue()) localStorage.setItem('last_pname', nameValue()); } catch (e) {}
+    });
+    el.tacos.addEventListener('blur', function () {
+      try { localStorage.setItem('last_tacos', (el.tacos.value || '').trim()); } catch (e) {}
+    });
+    el.bacos.addEventListener('blur', function () {
+      try { localStorage.setItem('last_bacos', (el.bacos.value || '').trim()); } catch (e) {}
     });
     checkReady();
     loadList().then(startPoll);
