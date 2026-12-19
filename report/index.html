@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>报告 · 关键词作战总台</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #f9fafc;
+    color: #0d1424;
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column;
+  }
+
+  .bar {
+    flex: 0 0 auto;
+    display: flex; align-items: center; gap: 18px;
+    height: 56px; padding: 0 22px;
+    background: #fff;
+    border-bottom: 1px solid #eceff4;
+  }
+  .back {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: #2563eb; text-decoration: none;
+    padding: 5px 10px; border-radius: 7px;
+  }
+  .back:hover { background: #f2f7ff; }
+  .meta { display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: #8b95a1; min-width: 0; }
+  .meta .asin {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12.5px; color: #0d1424; font-weight: 600; letter-spacing: .3px;
+  }
+  .meta .sep { color: #d5dbe3; }
+  .grow { flex: 1; }
+  .btn {
+    height: 32px; padding: 0 13px;
+    border: 1px solid #dfe5ec; border-radius: 8px; background: #fff;
+    font-size: 12.5px; color: #4b5563; font-family: inherit; cursor: pointer;
+  }
+  .btn:hover { border-color: #b9c6d6; }
+
+  .stage { flex: 1; position: relative; min-height: 0; background: #fff; }
+  iframe {
+    width: 100%; height: 100%; border: 0; display: block;
+    background: #fff;
+  }
+
+  .state {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; padding: 32px;
+    background: #fff;
+    text-align: center;
+  }
+  .state.hide { display: none; }
+  .spin {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2.5px solid #dbe6f8; border-top-color: #2563eb;
+    animation: rot .9s linear infinite;
+  }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .state .t { font-size: 14px; color: #3f4854; }
+  .state .s { font-size: 12.5px; line-height: 1.8; color: #8b95a1; max-width: 520px; }
+  .state .err { color: #b42318; font-size: 13px; line-height: 1.8; max-width: 560px; word-break: break-word; }
+  .state .act {
+    margin-top: 4px; height: 38px; padding: 0 18px;
+    border: 0; border-radius: 9px; background: #2563eb; color: #fff;
+    font-size: 13.5px; font-weight: 500; font-family: inherit; cursor: pointer;
+  }
+  .state .act:hover { background: #1d4ed8; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 26px; padding: 0 10px; border-radius: 7px;
+    font-size: 12px; font-weight: 600;
+  }
+  .tag.run { background: #eff6ff; color: #1d4ed8; }
+  .tag.wait { background: #f3f4f6; color: #6b7280; }
+
+  @media (max-width: 640px) {
+    .bar { padding: 0 12px; gap: 8px; height: 52px; }
+    .meta .when, .meta .sep { display: none; }
+    .back { padding: 5px 6px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="bar">
+    <a class="back" href="../tool/index.html">← 返回工具页</a>
+    <div class="meta">
+      <span class="asin" id="mAsin">—</span>
+      <span class="sep">|</span>
+      <span class="when" id="mWhen"></span>
+    </div>
+    <div class="grow"></div>
+    <button class="btn" id="btnReload" type="button">刷新</button>
+  </div>
+
+  <div class="stage">
+    <div class="state" id="state">
+      <div class="spin" id="spin"></div>
+      <div class="t" id="stateT">报告加载中…</div>
+      <div class="s" id="stateS"></div>
+      <button class="act" id="stateAct" type="button" style="display:none">重试</button>
+    </div>
+    <iframe id="frame" style="display:none" title="关键词作战总表"></iframe>
+  </div>
+
+<script src="../vendor/supabase.js"></script>
+<script>
+(function () {
+  var SUPABASE_URL = 'https://mzpvoenmuncnovklidyq.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_39gtPEiAA8Vq8MqO_X8nnA_8i3NUfMN';
+
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  var el = {
+    mAsin: document.getElementById('mAsin'),
+    mWhen: document.getElementById('mWhen'),
+    state: document.getElementById('state'),
+    spin: document.getElementById('spin'),
+    stateT: document.getElementById('stateT'),
+    stateS: document.getElementById('stateS'),
+    stateAct: document.getElementById('stateAct'),
+    frame: document.getElementById('frame'),
+    btnReload: document.getElementById('btnReload')
+  };
+
+  var taskId = new URLSearchParams(location.search).get('task') || '';
+  var user = null;
+  var retryTimer = null;
+  var tried = 0;
+
+  function fmt(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var p = function (x) { return x < 10 ? '0' + x : '' + x; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+      ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function showState(opts) {
+    el.state.classList.remove('hide');
+    el.frame.style.display = 'none';
+    el.spin.style.display = opts.spin ? '' : 'none';
+    el.stateT.textContent = opts.title || '';
+    el.stateS.textContent = opts.sub || '';
+    el.stateAct.style.display = opts.action ? '' : 'none';
+    if (opts.action) {
+      el.stateAct.textContent = opts.action.label;
+      el.stateAct.onclick = opts.action.fn;
+    }
+  }
+
+  function showFrame(html) {
+    el.frame.srcdoc = html;
+    el.frame.style.display = 'block';
+    el.state.classList.add('hide');
+  }
+
+  function isLocalFile() {
+    return location.protocol === 'file:';
+  }
+
+  function loadTask() {
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+
+    if (!taskId) {
+      showState({
+        title: '地址里没有任务号',
+        sub: '正确地址应该长这样：report/?task=任务号。从工具页的“查看报告”点进来就对了。',
+        action: { label: '回到工具页', fn: function () { location.href = '../tool/index.html'; } }
+      });
+      return;
+    }
+
+    showState({ spin: true, title: '报告加载中…', sub: '' });
+
+    sb.from('tasks')
+      .select('id,asin,status,error,report_url,created_at')
+      .eq('id', taskId)
+      .eq('user_id', user.id)
+      .limit(1)
+      .then(function (res) {
+        if (res.error) throw new Error(res.error.message);
+        var t = res.data && res.data[0];
+        if (!t) {
+          showState({
+            title: '找不到这个任务',
+            sub: '可能是任务号不对，或者这个任务不属于当前账号。',
+            action: { label: '回到工具页', fn: function () { location.href = '../tool/index.html'; } }
+          });
+          return;
+        }
+
+        el.mAsin.textContent = t.asin || '—';
+        el.mWhen.textContent = t.created_at ? ('提交于 ' + fmt(t.created_at)) : '';
+
+        if (t.status === '待处理' || t.status === '进行中') {
+          showState({
+            spin: true,
+            title: '任务还在跑：' + t.status,
+            sub: '工人正在处理，这个页面会自己重试（每 15 秒）。跑完自动出报告，不用手动刷新。'
+          });
+          retryTimer = setTimeout(loadTask, 15000);
+          return;
+        }
+
+        if (t.status === '失败') {
+          showState({
+            title: '任务失败了',
+            sub: '',
+            action: { label: '回到工具页看原因', fn: function () { location.href = '../tool/index.html'; } }
+          });
+          el.stateT.style.color = '#b42318';
+          el.stateS.textContent = t.error || '工人没有留下错误信息。';
+          return;
+        }
+
+        if (!t.report_url) {
+          showState({
+            title: '任务已完成，但没有报告链接',
+            sub: '工人可能在上传报告这一步出了问题。回工具页重新提交一次，或者告诉我，我去看日志。',
+            action: { label: '回到工具页', fn: function () { location.href = '../tool/index.html'; } }
+          });
+          return;
+        }
+
+        fetchReport(t.report_url);
+      })
+      .catch(function (err) {
+        showState({
+          title: '读取任务出错',
+          sub: String((err && err.message) || err),
+          action: { label: '重试', fn: loadTask }
+        });
+      });
+  }
+
+  function fetchReport(url) {
+    tried++;
+    showState({ spin: true, title: '报告加载中…', sub: tried > 1 ? ('第 ' + tried + ' 次尝试') : '' });
+
+    fetch(url, { cache: 'no-store', mode: 'cors' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(function (html) {
+        if (!html || html.length < 200) throw new Error('拿到的内容不完整（' + (html ? html.length : 0) + ' 字节）');
+        showFrame(html);
+      })
+      .catch(function (err) {
+        var hint = isLocalFile()
+          ? '你现在是用 file:// 直接打开本地的，浏览器会拦跨域。请改用 http://localhost:8080 打开（我已经在本机起了服务），或者等上线后从域名访问。'
+          : '可能是跨域未放行、链接失效或网络抖动。点重试再试一次；还不行就把这句话发给我。';
+        showState({
+          title: '取不回报告文件',
+          sub: hint + '（' + String((err && err.message) || err) + '）',
+          action: { label: '重试', fn: function () { fetchReport(url); } }
+        });
+      });
+  }
+
+  el.btnReload.addEventListener('click', function () {
+    if (el.frame.style.display === 'block') {
+      // 已经出图：重载 iframe 内容
+      loadTask();
+    } else {
+      loadTask();
+    }
+  });
+
+  /* 启动 */
+  sb.auth.getSession().then(function (res) {
+    var session = res && res.data && res.data.session;
+    if (!session) { location.replace('../index.html'); return; }
+    user = session.user;
+    loadTask();
+  }).catch(function () {
+    location.replace('../index.html');
+  });
+})();
+</script>
+</body>
+</html>

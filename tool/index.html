@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>工具 · 关键词作战总台</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(900px 460px at 6% -8%, #eaf1ff 0%, rgba(234,241,255,0) 60%),
+      #f9fafc;
+    color: #0d1424;
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px 60px; }
+
+  /* 顶栏 */
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 68px;
+    border-bottom: 1px solid #eceff4;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 32px; height: 32px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(155deg, #4b8bfa, #1d4ed8);
+    color: #fff; font-size: 11.5px; font-weight: 700;
+    box-shadow: 0 5px 14px rgba(37, 99, 235, .28);
+  }
+  .brand strong { font-size: 14.5px; font-weight: 650; }
+  .user { display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: #6b7684; }
+  .user button {
+    border: 0; background: transparent; cursor: pointer;
+    font-size: 12.5px; color: #2563eb; font-family: inherit; padding: 4px;
+  }
+  .user button:hover { text-decoration: underline; }
+
+  /* 卡片 */
+  .card {
+    background: #fff;
+    border: 1px solid #e9eef4;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(19, 39, 78, .05);
+    padding: 22px 22px 20px;
+  }
+  .card + .card { margin-top: 20px; }
+  .card h2 {
+    margin: 0 0 4px;
+    font-size: 17px; font-weight: 700; letter-spacing: -.2px;
+  }
+  .card .hint { margin: 0 0 18px; font-size: 12.5px; line-height: 1.6; color: #8b95a1; }
+
+  .row { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  label.lbl { display: block; font-size: 12.5px; font-weight: 500; color: #3f4854; margin-bottom: 7px; }
+  input[type="text"] {
+    width: 100%; height: 46px; padding: 0 13px;
+    font-size: 14px; font-family: inherit; color: #0d1424;
+    border: 1px solid #dfe5ec; border-radius: 10px; background: #fff; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input[type="text"]::placeholder { color: #b8c0ca; letter-spacing: .3px; }
+  input[type="text"]:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+
+  /* 上传区 */
+  .drop {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px;
+    min-height: 118px; padding: 18px;
+    border: 1.5px dashed #cbd6e4; border-radius: 12px;
+    background: #fbfcfe; cursor: pointer;
+    text-align: center;
+    transition: border-color .15s, background .15s;
+  }
+  .drop:hover, .drop.over { border-color: #2563eb; background: #f5f9ff; }
+  .drop.filled { border-style: solid; border-color: #bfd3f7; background: #f7fbff; }
+  .drop .big { font-size: 13.5px; color: #4b5563; }
+  .drop .big b { color: #2563eb; font-weight: 600; }
+  .drop .small { font-size: 11.5px; color: #a4adb9; }
+  .drop .file { font-size: 14px; font-weight: 600; color: #0d1424; word-break: break-all; }
+  .drop .meta { font-size: 11.5px; color: #8b95a1; }
+  .drop .change { font-size: 11.5px; color: #2563eb; margin-top: 2px; }
+
+  .submit {
+    width: 100%; height: 48px; margin-top: 4px;
+    font-size: 15px; font-weight: 600; font-family: inherit;
+    color: #fff; background: #2563eb;
+    border: 0; border-radius: 10px; cursor: pointer;
+    transition: background .15s, transform .06s;
+  }
+  .submit:hover:not(:disabled) { background: #1d4ed8; }
+  .submit:active:not(:disabled) { transform: translateY(1px); }
+  .submit:disabled { background: #c3d2ec; cursor: default; }
+
+  .msg {
+    display: none; margin-top: 12px; padding: 10px 12px;
+    font-size: 12.5px; line-height: 1.6; border-radius: 9px; word-break: break-word;
+  }
+  .msg.show { display: block; }
+  .msg.err { background: #fef2f2; border: 1px solid #fecaca; color: #b42318; }
+  .msg.ok  { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+  .msg.info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; }
+
+  /* 列表 */
+  .list-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .list-head h2 { margin: 0; }
+  .refresh {
+    border: 1px solid #dfe5ec; background: #fff; border-radius: 8px;
+    height: 30px; padding: 0 11px; cursor: pointer;
+    font-size: 12px; color: #4b5563; font-family: inherit;
+  }
+  .refresh:hover { border-color: #b9c6d6; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; min-width: 620px; }
+  th, td {
+    text-align: left; padding: 11px 10px;
+    font-size: 12.5px; border-bottom: 1px solid #f2f4f7;
+    vertical-align: middle;
+  }
+  th { font-size: 11.5px; font-weight: 600; color: #939daa; background: #fcfdfe; white-space: nowrap; }
+  td.mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; letter-spacing: .2px; }
+  tbody tr:hover { background: #fbfcfe; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 24px; padding: 0 9px; border-radius: 7px;
+    font-size: 11.5px; font-weight: 600; white-space: nowrap;
+  }
+  .pill.wait { background: #f3f4f6; color: #6b7280; }
+  .pill.run  { background: #eff6ff; color: #1d4ed8; }
+  .pill.done { background: #f0fdf4; color: #15803d; }
+  .pill.fail { background: #fef2f2; color: #b42318; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.run .dot { animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+  a.report { color: #2563eb; text-decoration: none; font-weight: 500; }
+  a.report:hover { text-decoration: underline; }
+  .muted { color: #b0b8c3; }
+  .reason {
+    margin-top: 6px; font-size: 11.5px; line-height: 1.6; color: #b42318;
+    max-width: 320px; word-break: break-word; display: none;
+  }
+  .reason.show { display: block; }
+  .linkish { background: none; border: 0; padding: 0; margin-left: 6px; cursor: pointer; font-size: 11.5px; color: #2563eb; font-family: inherit; }
+  .linkish:hover { text-decoration: underline; }
+  .empty { padding: 28px 0; text-align: center; font-size: 13px; color: #a4adb9; }
+
+  @media (max-width: 620px) {
+    .wrap { padding: 0 16px 48px; }
+    .user span.mail { display: none; }
+    .card { padding: 18px 16px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="brand">
+      <div class="logo">MZ</div>
+      <strong>关键词作战总台</strong>
+    </div>
+    <div class="user">
+      <span class="mail" id="whoami">—</span>
+      <button id="logout" type="button">退出</button>
+    </div>
+  </div>
+
+  <div style="height:26px"></div>
+
+  <!-- 提交 -->
+  <section class="card">
+    <h2>提交一个新任务</h2>
+    <p class="hint">输入商品 ASIN，上传广告搜索词报表。工人接手后会自动跑完，你在这里看状态就行。</p>
+
+    <div class="row">
+      <div>
+        <label class="lbl" for="asin">商品 ASIN</label>
+        <input id="asin" type="text" placeholder="B09V366BDY" maxlength="12" autocomplete="off" spellcheck="false" />
+      </div>
+
+      <div>
+        <label class="lbl">广告搜索词报表</label>
+        <div class="drop" id="drop">
+          <div class="big" id="dropText">把报表拖进来，或 <b>点击选择文件</b></div>
+          <div class="small" id="dropSub">支持 .xlsx / .xls / .csv，单个不超过 20MB</div>
+        </div>
+        <input type="file" id="file" accept=".xlsx,.xls,.csv" style="display:none" />
+      </div>
+
+      <button class="submit" id="submit" type="button" disabled>开始分析</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <!-- 列表 -->
+  <section class="card">
+    <div class="list-head">
+      <h2>我的任务</h2>
+      <button class="refresh" id="refresh" type="button">刷新</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:120px">提交时间</th>
+            <th style="width:130px">ASIN</th>
+            <th style="width:110px">状态</th>
+            <th>报告</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="4"><div class="empty">正在读取…</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<script src="../vendor/supabase.js"></script>
+<script>
+(function () {
+  var SUPABASE_URL = 'https://mzpvoenmuncnovklidyq.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_39gtPEiAA8Vq8MqO_X8nnA_8i3NUfMN';
+
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  var el = {
+    whoami: document.getElementById('whoami'),
+    logout: document.getElementById('logout'),
+    asin: document.getElementById('asin'),
+    drop: document.getElementById('drop'),
+    dropText: document.getElementById('dropText'),
+    dropSub: document.getElementById('dropSub'),
+    file: document.getElementById('file'),
+    submit: document.getElementById('submit'),
+    msg: document.getElementById('msg'),
+    refresh: document.getElementById('refresh'),
+    tbody: document.getElementById('tbody')
+  };
+
+  var user = null;
+  var picked = null;      // File
+  var busy = false;
+  var timer = null;
+
+  /* ---------- 小工具 ---------- */
+  function show(kind, text) {
+    el.msg.className = 'msg show ' + kind;
+    el.msg.textContent = text;
+  }
+  function clearMsg() { el.msg.className = 'msg'; el.msg.textContent = ''; }
+
+  function fmtSize(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(0) + ' KB';
+    return (n / 1024 / 1024).toFixed(1) + ' MB';
+  }
+  function fmtTime(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    var p = function (x) { return x < 10 ? '0' + x : '' + x; };
+    return (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) { try { return crypto.randomUUID(); } catch (e) {} }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0;
+      var v = c === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  }
+  function extOf(name) {
+    var m = /\.([A-Za-z0-9]+)$/.exec(name || '');
+    return m ? m[1].toLowerCase() : '';
+  }
+
+  /* ---------- 选文件 ---------- */
+  function paintDrop() {
+    if (!picked) {
+      el.drop.classList.remove('filled');
+      el.dropText.innerHTML = '把报表拖进来，或 <b>点击选择文件</b>';
+      el.dropSub.textContent = '支持 .xlsx / .xls / .csv，单个不超过 20MB';
+      el.dropSub.style.display = '';
+      return;
+    }
+    el.drop.classList.add('filled');
+    el.dropText.innerHTML = '';
+    var wrap = document.createElement('div');
+    wrap.innerHTML = '<div class="file"></div><div class="meta"></div><div class="change">换一个文件</div>';
+    wrap.querySelector('.file').textContent = picked.name;
+    wrap.querySelector('.meta').textContent = fmtSize(picked.size);
+    el.dropText.appendChild(wrap);
+    el.dropSub.style.display = 'none';
+  }
+
+  function takeFile(f) {
+    if (!f) return;
+    var ext = extOf(f.name);
+    if (['xlsx', 'xls', 'csv'].indexOf(ext) < 0) {
+      show('err', '只支持 .xlsx / .xls / .csv 文件，你现在选的是 .' + (ext || '未知') + '。');
+      return;
+    }
+    if (f.size > 20 * 1024 * 1024) {
+      show('err', '文件太大（' + fmtSize(f.size) + '），请控制在 20MB 以内。');
+      return;
+    }
+    picked = f;
+    clearMsg();
+    paintDrop();
+    checkReady();
+  }
+
+  el.drop.addEventListener('click', function () { el.file.click(); });
+  el.file.addEventListener('change', function () {
+    takeFile(el.file.files && el.file.files[0]);
+    el.file.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    el.drop.addEventListener(ev, function (e) {
+      e.preventDefault(); e.stopPropagation();
+      el.drop.classList.add('over');
+    });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    el.drop.addEventListener(ev, function (e) {
+      e.preventDefault(); e.stopPropagation();
+      el.drop.classList.remove('over');
+    });
+  });
+  el.drop.addEventListener('drop', function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    takeFile(f);
+  });
+
+  /* ---------- ASIN ---------- */
+  function asinValue() { return (el.asin.value || '').trim().toUpperCase(); }
+  function checkReady() {
+    el.submit.disabled = busy || !picked || asinValue().length < 9;
+  }
+  el.asin.addEventListener('input', function () {
+    var v = el.asin.value.toUpperCase().replace(/\s+/g, '');
+    if (v !== el.asin.value) el.asin.value = v;
+    checkReady();
+  });
+
+  /* ---------- 提交 ---------- */
+  el.submit.addEventListener('click', function () {
+    if (busy) return;
+    var asin = asinValue();
+    if (!/^[A-Z0-9]{10}$/.test(asin)) {
+      show('err', 'ASIN 应该是 10 位字母数字（例如 B09V366BDY）。');
+      return;
+    }
+    if (!picked) { show('err', '还没选报表文件。'); return; }
+    if (!user) { show('err', '登录状态丢了，刷新页面重新登录。'); return; }
+
+    busy = true;
+    checkReady();
+    el.submit.textContent = '上传中…';
+    clearMsg();
+
+    var id = uuid();
+    var path = user.id + '/' + id + '.' + extOf(picked.name);
+    var type = picked.type || 'application/octet-stream';
+
+    // 1) 先传文件到收件箱
+    sb.storage.from('inbox').upload(path, picked, { contentType: type, upsert: false })
+      .then(function (res) {
+        if (res.error) throw new Error('上传文件失败：' + res.error.message);
+        // 2) 再写任务单，状态=待处理（工人只认这个状态）
+        return sb.from('tasks').insert({
+          id: id,
+          user_id: user.id,
+          asin: asin,
+          report_path: path,
+          status: '待处理'
+        });
+      })
+      .then(function (res) {
+        if (res && res.error) throw new Error('创建任务失败：' + res.error.message);
+        busy = false;
+        picked = null;
+        paintDrop();
+        el.submit.textContent = '开始分析';
+        show('ok', '已提交。工人会在几分钟内接手，下面列表会自己变状态，不用刷新。');
+        loadList();
+      })
+      .catch(function (err) {
+        busy = false;
+        el.submit.textContent = '开始分析';
+        checkReady();
+        show('err', (err && err.message) ? err.message : String(err));
+      });
+  });
+
+  /* ---------- 列表 ---------- */
+  function pill(status) {
+    var cls = 'wait', txt = status || '待处理';
+    if (status === '进行中') cls = 'run';
+    else if (status === '已完成') cls = 'done';
+    else if (status === '失败') cls = 'fail';
+    var span = document.createElement('span');
+    span.className = 'pill ' + cls;
+    var dot = document.createElement('span');
+    dot.className = 'dot';
+    span.appendChild(dot);
+    span.appendChild(document.createTextNode(txt));
+    return span;
+  }
+
+  function rowFor(t) {
+    var tr = document.createElement('tr');
+
+    var tdTime = document.createElement('td');
+    tdTime.textContent = fmtTime(t.created_at);
+    tdTime.className = 'muted';
+
+    var tdAsin = document.createElement('td');
+    tdAsin.textContent = t.asin || '—';
+    tdAsin.className = 'mono';
+
+    var tdStatus = document.createElement('td');
+    tdStatus.appendChild(pill(t.status));
+    if (t.status === '失败' && t.error) {
+      var btn = document.createElement('button');
+      btn.className = 'linkish';
+      btn.type = 'button';
+      btn.textContent = '原因';
+      var box = document.createElement('div');
+      box.className = 'reason';
+      box.textContent = t.error;
+      btn.addEventListener('click', function () { box.classList.toggle('show'); });
+      tdStatus.appendChild(btn);
+      tdStatus.appendChild(box);
+    }
+
+    var tdReport = document.createElement('td');
+    if (t.status === '已完成' && t.report_url) {
+      var a = document.createElement('a');
+      a.className = 'report';
+      a.href = '../report/?task=' + encodeURIComponent(t.id);
+      a.textContent = '查看报告';
+      tdReport.appendChild(a);
+    } else if (t.status === '已完成') {
+      tdReport.innerHTML = '<span class="muted">已完成，但没拿到报告链接</span>';
+    } else {
+      tdReport.innerHTML = '<span class="muted">—</span>';
+    }
+
+    tr.appendChild(tdTime);
+    tr.appendChild(tdAsin);
+    tr.appendChild(tdStatus);
+    tr.appendChild(tdReport);
+    return tr;
+  }
+
+  var lastItems = [];
+
+  function render(items) {
+    lastItems = items || [];
+    el.tbody.innerHTML = '';
+    if (!lastItems.length) {
+      var tr = document.createElement('tr');
+      var td = document.createElement('td');
+      td.colSpan = 4;
+      td.innerHTML = '<div class="empty">还没有任务。上面填 ASIN、传报表，就能提交第一个。</div>';
+      tr.appendChild(td);
+      el.tbody.appendChild(tr);
+      return;
+    }
+    lastItems.forEach(function (t) { el.tbody.appendChild(rowFor(t)); });
+  }
+
+  function loadList() {
+    if (!user) return Promise.resolve();
+    return sb.from('tasks')
+      .select('id,asin,status,error,report_url,created_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(50)
+      .then(function (res) {
+        if (res.error) {
+          el.tbody.innerHTML = '';
+          var tr = document.createElement('tr');
+          var td = document.createElement('td');
+          td.colSpan = 4;
+          td.innerHTML = '<div class="empty">读取任务失败：' + (res.error.message || '') + '</div>';
+          tr.appendChild(td);
+          el.tbody.appendChild(tr);
+          return;
+        }
+        render(res.data);
+      })
+      .catch(function (err) {
+        el.tbody.innerHTML = '';
+        var tr = document.createElement('tr');
+        var td = document.createElement('td');
+        td.colSpan = 4;
+        td.innerHTML = '<div class="empty">读取任务出错：' + (err && err.message ? err.message : err) + '</div>';
+        tr.appendChild(td);
+        el.tbody.appendChild(tr);
+      });
+  }
+
+  function needsPoll() {
+    return lastItems.some(function (t) { return t.status === '待处理' || t.status === '进行中'; });
+  }
+
+  function startPoll() {
+    if (timer) clearInterval(timer);
+    timer = setInterval(function () {
+      if (needsPoll()) loadList();
+    }, 10000);
+  }
+
+  el.refresh.addEventListener('click', function () { loadList(); });
+
+  el.logout.addEventListener('click', function () {
+    sb.auth.signOut().then(function () { location.replace('../index.html'); })
+      .catch(function () { location.replace('../index.html'); });
+  });
+
+  /* ---------- 启动 ---------- */
+  sb.auth.getSession().then(function (res) {
+    var session = res && res.data && res.data.session;
+    if (!session) { location.replace('../index.html'); return; }
+    user = session.user;
+    el.whoami.textContent = user.email || '';
+    // 记住上次用的 ASIN，省得每次敲
+    try {
+      var last = localStorage.getItem('last_asin');
+      if (last && !el.asin.value) el.asin.value = last;
+    } catch (e) {}
+    el.asin.addEventListener('blur', function () {
+      try { if (asinValue()) localStorage.setItem('last_asin', asinValue()); } catch (e) {}
+    });
+    checkReady();
+    loadList().then(startPoll);
+  }).catch(function () {
+    location.replace('../index.html');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>登录 · 关键词作战总台</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(1000px 620px at 4% -10%, #eaf1ff 0%, rgba(234,241,255,0) 58%),
+      radial-gradient(900px 520px at 100% 108%, #eef3ff 0%, rgba(238,243,255,0) 55%),
+      #f9fafc;
+    color: #0d1424;
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 1240px; margin: 0 auto; padding: 0 48px;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  .main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: 80px;
+    align-items: center;
+    padding: 48px 0;
+  }
+
+  /* 左栏 */
+  .logo-badge {
+    width: 56px; height: 56px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(155deg, #4b8bfa, #1d4ed8);
+    color: #fff; font-size: 17px; font-weight: 700; letter-spacing: .5px;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, .28);
+  }
+  .eyebrow-en {
+    margin-top: 20px;
+    font-size: 10.5px; font-weight: 700;
+    color: #2563eb; letter-spacing: 2.6px;
+  }
+  .pitch h1 {
+    margin: 16px 0 18px;
+    font-size: clamp(32px, 4.4vw, 56px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    color: #0a1120;
+  }
+  .lede {
+    margin: 0; max-width: 27em;
+    font-size: 15px; line-height: 1.9; color: #5f6a78;
+  }
+  .steps { list-style: none; margin: 34px 0 0; padding: 0; }
+  .steps li {
+    display: flex; align-items: flex-start; gap: 14px;
+    margin-bottom: 18px;
+    font-size: 14.5px; line-height: 1.6; color: #2b3440;
+  }
+  .steps li:last-child { margin-bottom: 0; }
+  .num {
+    flex: 0 0 auto;
+    width: 27px; height: 27px; margin-top: 1px;
+    border-radius: 50%; border: 1px solid #d8e0ea;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10.5px; font-weight: 600; color: #8b96a5;
+    background: #fff;
+  }
+
+  /* 右卡 */
+  .card {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #e9eef4;
+    border-radius: 20px;
+    padding: 26px 26px 22px;
+    box-shadow: 0 26px 60px rgba(19, 39, 78, .08), 0 2px 6px rgba(19, 39, 78, .03);
+  }
+  .seg {
+    display: flex; padding: 4px; gap: 4px;
+    background: #f2f5f9; border-radius: 11px;
+    margin-bottom: 24px;
+  }
+  .seg-btn {
+    flex: 1; height: 36px; border: 0; border-radius: 8px;
+    background: transparent; cursor: pointer;
+    font-size: 13.5px; font-weight: 500; color: #7d8795; font-family: inherit;
+    transition: all .16s;
+  }
+  .seg-btn.active {
+    background: #fff; color: #0d1424; font-weight: 600;
+    box-shadow: 0 1px 4px rgba(16, 24, 40, .12);
+  }
+  .hello { font-size: 12px; font-weight: 600; color: #2563eb; margin-bottom: 8px; }
+  .card h2 { margin: 0 0 7px; font-size: 23px; font-weight: 700; letter-spacing: -.5px; }
+  .card-sub { margin: 0 0 22px; font-size: 12.5px; line-height: 1.65; color: #8b95a1; }
+
+  .field { margin-bottom: 15px; }
+  .field.hide { display: none; }
+  label { display: block; font-size: 12.5px; font-weight: 500; color: #3f4854; margin-bottom: 7px; }
+  .input-wrap { position: relative; }
+  input {
+    width: 100%; height: 46px; padding: 0 13px;
+    font-size: 14px; color: #0d1424; font-family: inherit;
+    border: 1px solid #dfe5ec; border-radius: 10px;
+    background: #fff; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input::placeholder { color: #b8c0ca; }
+  input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+  #password { padding-right: 62px; }
+  .eye {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    height: 32px; padding: 0 10px;
+    border: 0; background: transparent; cursor: pointer;
+    font-size: 12.5px; font-weight: 500; color: #2563eb; font-family: inherit;
+  }
+  .eye:hover { text-decoration: underline; }
+
+  button.submit {
+    width: 100%; height: 47px; margin-top: 9px;
+    font-size: 15px; font-weight: 600; font-family: inherit;
+    color: #fff; background: #2563eb;
+    border: 0; border-radius: 10px; cursor: pointer;
+    transition: background .15s, transform .06s;
+  }
+  button.submit:hover:not(:disabled) { background: #1d4ed8; }
+  button.submit:active:not(:disabled) { transform: translateY(1px); }
+  button.submit:disabled { background: #9db6ea; cursor: default; }
+
+  .msg {
+    display: none; margin-top: 14px; padding: 10px 12px;
+    font-size: 12.5px; line-height: 1.6; border-radius: 9px;
+    word-break: break-word;
+  }
+  .msg.show { display: block; }
+  .msg.err { background: #fef2f2; border: 1px solid #fecaca; color: #b42318; }
+  .msg.ok  { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+
+  .card-foot {
+    margin: 20px 0 0; padding-top: 15px;
+    border-top: 1px solid #f1f3f6;
+    text-align: center; font-size: 11.5px; line-height: 1.7; color: #a3abb6;
+  }
+
+  .foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 0 26px;
+    font-size: 11.5px; color: #a9b1bc; letter-spacing: .3px;
+  }
+
+  @media (max-width: 980px) {
+    .page { padding: 0 22px; }
+    .main {
+      grid-template-columns: 1fr; gap: 34px;
+      align-items: start; padding: 32px 0;
+    }
+    .pitch { text-align: center; }
+    .logo-badge { margin: 0 auto; }
+    .lede { margin: 0 auto; }
+    .steps { display: inline-block; text-align: left; margin-top: 26px; }
+    .pitch h1 { letter-spacing: -.8px; }
+    .foot { justify-content: center; }
+    .foot span:last-child { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <main class="main">
+    <section class="pitch">
+      <div class="logo-badge">MZ</div>
+      <div class="eyebrow-en">MAZILOXE KEYWORD OPERATIONS</div>
+      <h1>关键词作战总台</h1>
+      <p class="lede">上传广告搜索词报表，把零散数据整理成可执行的关键词作战总表。</p>
+      <ol class="steps">
+        <li><span class="num">01</span><span>结合关键词热度与竞争格局</span></li>
+        <li><span class="num">02</span><span>复盘自己的广告实绩</span></li>
+        <li><span class="num">03</span><span>按止损、放大、测试、守位、观察排序</span></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <div class="seg">
+        <button type="button" class="seg-btn active" id="segLogin">登录</button>
+        <button type="button" class="seg-btn" id="segRegister">注册</button>
+      </div>
+
+      <div class="hello" id="hello">欢迎回来</div>
+      <h2 id="cardTitle">登录你的账号</h2>
+      <p class="card-sub" id="cardSub">继续查看任务进度和关键词报告。</p>
+
+      <form id="form" autocomplete="on" novalidate>
+        <div class="field">
+          <label for="email">邮箱</label>
+          <input id="email" type="email" autocomplete="username" placeholder="name@example.com" required />
+        </div>
+        <div class="field">
+          <label for="password">密码</label>
+          <div class="input-wrap">
+            <input id="password" type="password" autocomplete="current-password" placeholder="请输入密码" required />
+            <button type="button" class="eye" id="eye">显示</button>
+          </div>
+        </div>
+        <div class="field hide" id="confirmWrap">
+          <label for="password2">确认密码</label>
+          <input id="password2" type="password" autocomplete="new-password" placeholder="再输一次" />
+        </div>
+        <button class="submit" id="submit" type="submit">登录</button>
+      </form>
+
+      <div class="msg" id="msg"></div>
+      <p class="card-foot">账号由 Supabase 安全验证，本页面不会保存你的明文密码。</p>
+    </section>
+  </main>
+
+  <div class="foot">
+    <span>关键词作战总台</span>
+    <span>仅供内部使用</span>
+  </div>
+
+</div>
+
+<script src="./vendor/supabase.js"></script>
+<script>
+(function () {
+  var SUPABASE_URL = 'https://mzpvoenmuncnovklidyq.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_39gtPEiAA8Vq8MqO_X8nnA_8i3NUfMN';
+
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  var el = {
+    form: document.getElementById('form'),
+    email: document.getElementById('email'),
+    password: document.getElementById('password'),
+    password2: document.getElementById('password2'),
+    confirmWrap: document.getElementById('confirmWrap'),
+    submit: document.getElementById('submit'),
+    msg: document.getElementById('msg'),
+    eye: document.getElementById('eye'),
+    segLogin: document.getElementById('segLogin'),
+    segRegister: document.getElementById('segRegister'),
+    hello: document.getElementById('hello'),
+    cardTitle: document.getElementById('cardTitle'),
+    cardSub: document.getElementById('cardSub')
+  };
+
+  var mode = 'login';
+  var busy = false;
+
+  function show(kind, text) {
+    el.msg.className = 'msg show ' + kind;
+    el.msg.textContent = text;
+  }
+  function clear() {
+    el.msg.className = 'msg';
+    el.msg.textContent = '';
+  }
+
+  function setMode(next) {
+    mode = next;
+    clear();
+    var reg = (mode === 'register');
+    el.segLogin.classList.toggle('active', !reg);
+    el.segRegister.classList.toggle('active', reg);
+    el.confirmWrap.classList.toggle('hide', !reg);
+    el.submit.textContent = reg ? '注册' : '登录';
+    el.password.setAttribute('autocomplete', reg ? 'new-password' : 'current-password');
+    el.hello.textContent = reg ? '第一次来' : '欢迎回来';
+    el.cardTitle.textContent = reg ? '创建你的账号' : '登录你的账号';
+    el.cardSub.textContent = reg
+      ? '注册后就能提交任务、查看报告。'
+      : '继续查看任务进度和关键词报告。';
+  }
+
+  el.segLogin.addEventListener('click', function () { if (!busy) setMode('login'); });
+  el.segRegister.addEventListener('click', function () { if (!busy) setMode('register'); });
+
+  el.eye.addEventListener('click', function () {
+    var hidden = el.password.type === 'password';
+    el.password.type = hidden ? 'text' : 'password';
+    el.eye.textContent = hidden ? '隐藏' : '显示';
+  });
+
+  function lock(on, label) {
+    busy = on;
+    el.submit.disabled = on;
+    if (on && label) el.submit.textContent = label;
+    if (!on) el.submit.textContent = (mode === 'login' ? '登录' : '注册');
+  }
+
+  // 登录成功后：线上有 tool/ 就跳过去；本地预览没有 tool/ 就停在提示上
+  function afterAuth() {
+    lock(false);
+    show('ok', '登录成功，正在进入工具页…');
+    fetch('tool/', { method: 'HEAD', cache: 'no-store' })
+      .then(function (r) {
+        if (r && r.ok) location.replace('tool/');
+        else show('ok', '登录成功。工具页还没做，下一步就写它。');
+      })
+      .catch(function () {
+        show('ok', '登录成功。工具页还没做，下一步就写它。');
+      });
+  }
+
+  function friendly(err) {
+    var m = (err && (err.message || err.error_description)) || '';
+    var lower = m.toLowerCase();
+    if (lower.indexOf('invalid login credentials') >= 0) return '邮箱或密码不对，再核对一下。';
+    if (lower.indexOf('email not confirmed') >= 0) return '这个邮箱还没验证。去邮箱点确认链接，或者在 Supabase 后台把“确认邮箱”关掉。';
+    if (lower.indexOf('user already registered') >= 0) return '这个邮箱已经注册过了，直接登录就行。';
+    if (lower.indexOf('password should be at least') >= 0) return '密码至少 6 位。';
+    if (lower.indexOf('unable to validate email') >= 0 || lower.indexOf('invalid email') >= 0) return '邮箱格式看起来不对。';
+    if (lower.indexOf('rate limit') >= 0 || lower.indexOf('too many') >= 0) return '试太多次了，等一分钟再试。';
+    if (lower.indexOf('failed to fetch') >= 0 || lower.indexOf('network') >= 0) return '连不上服务器。检查网络，或者稍后再试。';
+    return '出错了：' + (m || '未知原因');
+  }
+
+  el.form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (busy) return;
+
+    var email = el.email.value.trim();
+    var password = el.password.value;
+
+    if (!email || !password) { show('err', '邮箱和密码都要填。'); return; }
+    if (mode === 'register') {
+      if (password.length < 6) { show('err', '密码至少 6 位。'); return; }
+      if (password !== el.password2.value) { show('err', '两次密码不一致。'); return; }
+    }
+
+    clear();
+    lock(true, mode === 'login' ? '登录中…' : '注册中…');
+
+    var p = (mode === 'login')
+      ? sb.auth.signInWithPassword({ email: email, password: password })
+      : sb.auth.signUp({ email: email, password: password });
+
+    p.then(function (res) {
+      if (res.error) throw res.error;
+      if (!res.data || !res.data.session) {
+        lock(false);
+        show('ok', '注册成功。请去邮箱点确认链接，然后回来登录。');
+        return;
+      }
+      afterAuth();
+    }).catch(function (err) {
+      lock(false);
+      show('err', friendly(err));
+    });
+  });
+
+  sb.auth.getSession().then(function (res) {
+    if (res && res.data && res.data.session) afterAuth();
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
