@@ -221,6 +221,15 @@
         <div class="subnote" id="stageNote">新品期看订单与自然位 · 成熟期看 ACOS 平衡 · 老品期看利润与止血</div>
       </div>
 
+      <div>
+        <label class="lbl" for="price">产品销售定价</label>
+        <div class="unit">
+          <input id="price" type="text" inputmode="decimal" placeholder="49.99" maxlength="8" autocomplete="off" />
+          <span class="u">$</span>
+        </div>
+        <div class="subnote">这款产品前台卖多少钱（美元）；填了就按它算盈亏线，留空则用报表均价</div>
+      </div>
+
       <div class="two">
         <div>
           <label class="lbl" for="tacos">目标 ACOS</label>
@@ -295,6 +304,7 @@
     pname: document.getElementById('pname'),
     asin: document.getElementById('asin'),
     seg: document.getElementById('seg'),
+    price: document.getElementById('price'),
     tacos: document.getElementById('tacos'),
     bacos: document.getElementById('bacos'),
     drop: document.getElementById('drop'),
@@ -413,6 +423,13 @@
     if (!isFinite(n) || n <= 0 || n > 100) return NaN;
     return n;
   }
+  function priceValue() {
+    var raw = (el.price.value || '').trim().replace(/[$＄\s]/g, '');
+    if (!raw) return null;
+    var n = Number(raw);
+    if (!isFinite(n) || n <= 0 || n > 10000) return NaN;
+    return +n.toFixed(2);
+  }
   function checkReady() {
     el.submit.disabled = busy || !picked || asinValue().length < 9;
   }
@@ -451,8 +468,10 @@
     }
     var tacos = pctValue(el.tacos);
     var bacos = pctValue(el.bacos);
+    var price = priceValue();
     if (isNaN(tacos)) { show('err', '目标 ACOS 只能填 0–100 之间的数字，例如 25。'); return; }
     if (isNaN(bacos)) { show('err', '盈亏平衡 ACOS 只能填 0–100 之间的数字，留空也可以。'); return; }
+    if (isNaN(price)) { show('err', '产品销售定价只能填正数（美元），例如 49.99；留空也可以。'); return; }
     if (tacos === null) tacos = 25;
     if (bacos !== null && tacos > bacos) {
       // 目标线应低于盈亏线；目标高于盈亏，等于定了一条亏钱的目标线
@@ -481,6 +500,7 @@
           product_name: nameValue(),
           asin: asin,
           stage: stage,
+          sale_price: price,
           target_acos: tacos,
           breakeven_acos: bacos,
           report_path: path,
@@ -533,6 +553,7 @@
     tdName.appendChild(nm);
     var bits = [];
     if (t.stage) bits.push(t.stage);
+    if (t.sale_price != null) bits.push('定价 $' + Number(t.sale_price).toFixed(2));
     if (t.target_acos != null) bits.push('目标 ' + t.target_acos + '%');
     if (t.breakeven_acos != null) bits.push('盈亏 ' + t.breakeven_acos + '%');
     if (bits.length) {
@@ -603,7 +624,7 @@
   function loadList() {
     if (!user) return Promise.resolve();
     return sb.from('tasks')
-      .select('id,product_name,asin,stage,target_acos,breakeven_acos,status,error,report_url,created_at')
+      .select('id,product_name,asin,stage,sale_price,target_acos,breakeven_acos,status,error,report_url,created_at')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .limit(50)
@@ -667,6 +688,8 @@
       if (lt && !el.tacos.value) el.tacos.value = lt;
       var lb = localStorage.getItem('last_bacos');
       if (lb && !el.bacos.value) el.bacos.value = lb;
+      var lp = localStorage.getItem('last_price');
+      if (lp && !el.price.value) el.price.value = lp;
     } catch (e) {}
     el.asin.addEventListener('blur', function () {
       try { if (asinValue()) localStorage.setItem('last_asin', asinValue()); } catch (e) {}
@@ -679,6 +702,9 @@
     });
     el.bacos.addEventListener('blur', function () {
       try { localStorage.setItem('last_bacos', (el.bacos.value || '').trim()); } catch (e) {}
+    });
+    el.price.addEventListener('blur', function () {
+      try { localStorage.setItem('last_price', (el.price.value || '').trim()); } catch (e) {}
     });
     checkReady();
     loadList().then(startPoll);
