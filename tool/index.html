@@ -454,9 +454,9 @@
     if (isNaN(tacos)) { show('err', '目标 ACOS 只能填 0–100 之间的数字，例如 25。'); return; }
     if (isNaN(bacos)) { show('err', '盈亏平衡 ACOS 只能填 0–100 之间的数字，留空也可以。'); return; }
     if (tacos === null) tacos = 25;
-    if (bacos !== null && bacos > tacos) {
-      // 盈亏线高于目标线是矛盾口径，提醒但不拦
-      show('info', '提醒：盈亏平衡 ACOS 高于目标 ACOS，说明这条线本身就在亏钱，建议先核对成本。');
+    if (bacos !== null && tacos > bacos) {
+      // 目标线应低于盈亏线；目标高于盈亏，等于定了一条亏钱的目标线
+      show('info', '提醒：目标 ACOS 高于盈亏平衡 ACOS，等于定了一条亏钱的目标线，建议先核对成本。');
     }
     if (!picked) { show('err', '还没选报表文件。'); return; }
     if (!user) { show('err', '登录状态丢了，刷新页面重新登录。'); return; }
