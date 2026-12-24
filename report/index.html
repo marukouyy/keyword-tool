@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>报告 · 关键词作战总台</title>
+<title>报告 · MARUKOU KEYWORD OPEATIONS</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -19,12 +19,12 @@
     flex: 0 0 auto;
     display: flex; align-items: center; gap: 18px;
     height: 56px; padding: 0 22px;
-    background: #fff;
-    border-bottom: 1px solid #eceff4;
+    background: #fbfaf7;
+    border-bottom: 1px solid #d8d9d2;
   }
   .back {
     display: inline-flex; align-items: center; gap: 6px;
-    font-size: 13px; color: #2563eb; text-decoration: none;
+    font-size: 13px; color: #667d75; text-decoration: none;
     padding: 5px 10px; border-radius: 7px;
   }
   .back:hover { background: #f2f7ff; }
@@ -35,17 +35,19 @@
   }
   .meta .sep { color: #d5dbe3; }
   .grow { flex: 1; }
+  .brand { display:flex; align-items:center; gap:9px; color:#343936; font-size:12px; font-weight:650; letter-spacing:.04em; white-space:nowrap; }
+  .logo { display:grid; place-items:center; width:29px; height:29px; border-radius:9px; color:white; background:linear-gradient(145deg,#a9b7a9,#7f9386); font-size:11px; letter-spacing:0; }
   .btn {
     height: 32px; padding: 0 13px;
-    border: 1px solid #dfe5ec; border-radius: 8px; background: #fff;
-    font-size: 12.5px; color: #4b5563; font-family: inherit; cursor: pointer;
+    border: 1px solid #d3d6ce; border-radius: 8px; background: #8d9d91;
+    font-size: 12.5px; color: #fff; font-family: inherit; cursor: pointer;
   }
   .btn:hover { border-color: #b9c6d6; }
 
-  .stage { flex: 1; position: relative; min-height: 0; background: #fff; }
+  .stage { flex: 1; position: relative; min-height: 0; background: #f1f0ec; }
   iframe {
     width: 100%; height: 100%; border: 0; display: block;
-    background: #fff;
+    background: #f1f0ec;
   }
 
   .state {
@@ -81,15 +83,31 @@
 
   @media (max-width: 640px) {
     .bar { padding: 0 12px; gap: 8px; height: 52px; }
+    .brand span { display:none; }
     .meta .when, .meta .sep { display: none; }
     .back { padding: 5px 6px; }
   }
+/* 本次重建视觉预览：Morandi light */
+:root{color-scheme:light;--bg:#f1f0ec;--panel:#fbfaf7;--panel2:#e8e8e2;--line:#d8d9d2;--ink:#343936;--muted:#777d78;--accent:#8d9d91;--accent2:#a5afb0;--danger:#b77970}
+html,body{background:var(--bg)!important;color:var(--ink)!important}
+body{background-image:radial-gradient(900px 500px at 8% 0%,rgba(154,169,158,.18),transparent 65%)!important}
+.card,.panel,.box,header,.top,.table-wrap,.login-card{background:rgba(251,250,247,.97)!important;border-color:var(--line)!important;color:var(--ink)!important;box-shadow:0 14px 38px rgba(60,66,61,.07)!important}
+h1,h2,h3,label,strong,th{color:var(--ink)!important}
+p,.hint,.sub,.muted,small{color:var(--muted)!important}
+input,select,textarea{background:#fffefa!important;color:var(--ink)!important;border-color:#d3d6ce!important}
+button,.btn{background:var(--accent)!important;color:#fff!important;border-color:transparent!important}
+a{color:#667d75!important}
+table{color:var(--ink)!important}th{background:#e7e9e4!important}td{border-color:#e1e2dc!important}
+.badge,.pill{background:#e4e9e2!important;color:#526455!important}
+@media(min-width:900px){body:has(.dropzone) .wrap{max-width:1500px!important}body:has(.dropzone) .wrap>section.card{display:inline-block;vertical-align:top;width:calc(50% - 12px);margin:10px 6px!important}}
+@media(max-width:700px){.wrap{padding-left:14px!important;padding-right:14px!important}.card{padding:18px!important}}
 </style>
 </head>
 <body>
 
   <div class="bar">
     <a class="back" href="../tool/index.html">← 返回工具页</a>
+    <div class="brand"><div class="logo">YIN</div><span>MARUKOU KEYWORD OPEATIONS</span></div>
     <div class="meta">
       <span class="asin" id="mAsin">—</span>
       <span class="sep">|</span>

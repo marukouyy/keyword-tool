@@ -1,0 +1,11 @@
+.env
+.env.*
+**/.env
+**/.env.*
+密钥库.md
+**/密钥库.md
+*.pem
+*.key
+*.p12
+*.pfx
+node_modules/

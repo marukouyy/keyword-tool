@@ -177,6 +177,20 @@
     .user span.mail { display: none; }
     .card { padding: 18px 16px 16px; }
   }
+/* 本次重建视觉预览：Morandi light */
+:root{color-scheme:light;--bg:#f1f0ec;--panel:#fbfaf7;--panel2:#e8e8e2;--line:#d8d9d2;--ink:#343936;--muted:#777d78;--accent:#8d9d91;--accent2:#a5afb0;--danger:#b77970}
+html,body{background:var(--bg)!important;color:var(--ink)!important}
+body{background-image:radial-gradient(900px 500px at 8% 0%,rgba(154,169,158,.18),transparent 65%)!important}
+.card,.panel,.box,header,.top,.table-wrap,.login-card{background:rgba(251,250,247,.97)!important;border-color:var(--line)!important;color:var(--ink)!important;box-shadow:0 14px 38px rgba(60,66,61,.07)!important}
+h1,h2,h3,label,strong,th{color:var(--ink)!important}
+p,.hint,.sub,.muted,small{color:var(--muted)!important}
+input,select,textarea{background:#fffefa!important;color:var(--ink)!important;border-color:#d3d6ce!important}
+button,.btn{background:var(--accent)!important;color:#fff!important;border-color:transparent!important}
+a{color:#667d75!important}
+table{color:var(--ink)!important}th{background:#e7e9e4!important}td{border-color:#e1e2dc!important}
+.badge,.pill{background:#e4e9e2!important;color:#526455!important}
+@media(min-width:900px){body:has(#file) .wrap{max-width:1500px!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}body:has(#file) .wrap>.top,body:has(#file) .wrap>div[style*="height:26px"]{grid-column:1/-1}body:has(#file) .wrap>div[style*="height:26px"]{display:none}body:has(#file) .wrap>section.card{width:auto;margin:0!important}}
+@media(max-width:899px){.wrap{padding-left:14px!important;padding-right:14px!important}.card{padding:18px!important}}
 </style>
 </head>
 <body>
@@ -184,8 +198,8 @@
 
   <div class="top">
     <div class="brand">
-      <div class="logo">MZ</div>
-      <strong>关键词作战总台</strong>
+      <div class="logo">YIN</div>
+      <strong>MARUKOU KEYWORD OPEATIONS</strong>
     </div>
     <div class="user">
       <span class="mail" id="whoami">—</span>
@@ -253,9 +267,9 @@
         <label class="lbl">广告搜索词报表</label>
         <div class="drop" id="drop">
           <div class="big" id="dropText">把报表拖进来，或 <b>点击选择文件</b></div>
-          <div class="small" id="dropSub">支持 .xlsx / .xls / .csv，单个不超过 20MB</div>
+          <div class="small" id="dropSub">支持 .xlsx / .csv，单个不超过 20MB</div>
         </div>
-        <input type="file" id="file" accept=".xlsx,.xls,.csv" style="display:none" />
+        <input type="file" id="file" accept=".xlsx,.csv" style="display:none" />
       </div>
 
       <button class="submit" id="submit" type="button" disabled>开始分析</button>
@@ -359,7 +373,7 @@
     if (!picked) {
       el.drop.classList.remove('filled');
       el.dropText.innerHTML = '把报表拖进来，或 <b>点击选择文件</b>';
-      el.dropSub.textContent = '支持 .xlsx / .xls / .csv，单个不超过 20MB';
+      el.dropSub.textContent = '支持 .xlsx / .csv，单个不超过 20MB';
       el.dropSub.style.display = '';
       return;
     }
@@ -376,8 +390,8 @@
   function takeFile(f) {
     if (!f) return;
     var ext = extOf(f.name);
-    if (['xlsx', 'xls', 'csv'].indexOf(ext) < 0) {
-      show('err', '只支持 .xlsx / .xls / .csv 文件，你现在选的是 .' + (ext || '未知') + '。');
+    if (['xlsx', 'csv'].indexOf(ext) < 0) {
+      show('err', '只支持 .xlsx / .csv 文件，你现在选的是 .' + (ext || '未知') + '。');
       return;
     }
     if (f.size > 20 * 1024 * 1024) {
