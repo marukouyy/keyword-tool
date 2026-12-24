@@ -43,6 +43,7 @@
     font-size: 12.5px; color: #fff; font-family: inherit; cursor: pointer;
   }
   .btn:hover { border-color: #b9c6d6; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
 
   .stage { flex: 1; position: relative; min-height: 0; background: #f1f0ec; }
   iframe {
@@ -114,6 +115,7 @@ table{color:var(--ink)!important}th{background:#e7e9e4!important}td{border-color
       <span class="when" id="mWhen"></span>
     </div>
     <div class="grow"></div>
+    <button class="btn" id="btnPdf" type="button" disabled title="打开打印窗口后选择“另存为 PDF”">保存为 PDF</button>
     <button class="btn" id="btnReload" type="button">刷新</button>
   </div>
 
@@ -144,6 +146,7 @@ table{color:var(--ink)!important}th{background:#e7e9e4!important}td{border-color
     stateS: document.getElementById('stateS'),
     stateAct: document.getElementById('stateAct'),
     frame: document.getElementById('frame'),
+    btnPdf: document.getElementById('btnPdf'),
     btnReload: document.getElementById('btnReload')
   };
 
@@ -163,6 +166,7 @@ table{color:var(--ink)!important}th{background:#e7e9e4!important}td{border-color
   function showState(opts) {
     el.state.classList.remove('hide');
     el.frame.style.display = 'none';
+    el.btnPdf.disabled = true;
     el.spin.style.display = opts.spin ? '' : 'none';
     el.stateT.textContent = opts.title || '';
     el.stateS.textContent = opts.sub || '';
@@ -174,6 +178,27 @@ table{color:var(--ink)!important}th{background:#e7e9e4!important}td{border-color
   }
 
   function showFrame(html) {
+    el.frame.onload = function () {
+      try {
+        var printStyle = el.frame.contentDocument.createElement('style');
+        printStyle.textContent = '@media print {' +
+          '@page { size: A4 landscape; margin: 10mm; }' +
+          'html,body { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }' +
+          'nav.mods { display: none !important; }' +
+          '.layout { display: block !important; }' +
+          'main.panes { padding: 0 !important; overflow: visible !important; }' +
+          'section.pane { display: none !important; }' +
+          'section.pane.on { display: block !important; }' +
+          '.wrap { overflow: visible !important; max-height: none !important; }' +
+          'thead { display: table-header-group; }' +
+          'tr { break-inside: avoid; page-break-inside: avoid; }' +
+        '}';
+        el.frame.contentDocument.head.appendChild(printStyle);
+        el.btnPdf.disabled = false;
+      } catch (error) {
+        el.btnPdf.disabled = true;
+      }
+    };
     el.frame.srcdoc = html;
     el.frame.style.display = 'block';
     el.state.classList.add('hide');
@@ -290,6 +315,12 @@ table{color:var(--ink)!important}th{background:#e7e9e4!important}td{border-color
     } else {
       loadTask();
     }
+  });
+
+  el.btnPdf.addEventListener('click', function () {
+    if (el.btnPdf.disabled || el.frame.style.display !== 'block') return;
+    el.frame.contentWindow.focus();
+    el.frame.contentWindow.print();
   });
 
   /* 启动 */
