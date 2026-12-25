@@ -167,22 +167,8 @@
     .foot { justify-content: center; }
     .foot span:last-child { display: none; }
   }
-/* 本次重建视觉预览：Morandi light */
-:root{color-scheme:light;--bg:#f1f0ec;--panel:#fbfaf7;--panel2:#e8e8e2;--line:#d8d9d2;--ink:#343936;--muted:#777d78;--accent:#8d9d91;--accent2:#a5afb0;--danger:#b77970}
-.logo-badge{background:linear-gradient(145deg,#a9b7ac,#829587)!important;color:#f9f8f4!important;box-shadow:0 9px 22px rgba(106,128,114,.2)!important}
-html,body{background:var(--bg)!important;color:var(--ink)!important}
-body{background-image:radial-gradient(900px 500px at 8% 0%,rgba(154,169,158,.18),transparent 65%)!important}
-.card,.panel,.box,header,.top,.table-wrap,.login-card{background:rgba(251,250,247,.97)!important;border-color:var(--line)!important;color:var(--ink)!important;box-shadow:0 14px 38px rgba(60,66,61,.07)!important}
-h1,h2,h3,label,strong,th{color:var(--ink)!important}
-p,.hint,.sub,.muted,small{color:var(--muted)!important}
-input,select,textarea{background:#fffefa!important;color:var(--ink)!important;border-color:#d3d6ce!important}
-button,.btn{background:var(--accent)!important;color:#fff!important;border-color:transparent!important}
-a{color:#667d75!important}
-table{color:var(--ink)!important}th{background:#e7e9e4!important}td{border-color:#e1e2dc!important}
-.badge,.pill{background:#e4e9e2!important;color:#526455!important}
-@media(min-width:900px){body:has(.dropzone) .wrap{max-width:1500px!important}body:has(.dropzone) .wrap>section.card{display:inline-block;vertical-align:top;width:calc(50% - 12px);margin:10px 6px!important}}
-@media(max-width:700px){.wrap{padding-left:14px!important;padding-right:14px!important}.card{padding:18px!important}}
 </style>
+<link rel="stylesheet" href="assets/airtable-theme.css">
 </head>
 <body>
 <div class="page">
@@ -309,17 +295,17 @@ table{color:var(--ink)!important}th{background:#e7e9e4!important}td{border-color
     if (!on) el.submit.textContent = (mode === 'login' ? '登录' : '注册');
   }
 
-  // 登录成功后：线上有 tool/ 就跳过去；本地预览没有 tool/ 就停在提示上
+  // 登录成功后检查工具页入口；file:// 本地预览无法发起 HEAD 请求时给出准确提示
   function afterAuth() {
     lock(false);
     show('ok', '登录成功，正在进入工具页…');
     fetch('tool/', { method: 'HEAD', cache: 'no-store' })
       .then(function (r) {
         if (r && r.ok) location.replace('tool/');
-        else show('ok', '登录成功。工具页还没做，下一步就写它。');
+        else show('ok', '登录成功，但当前预览环境无法确认工具页入口。请通过本地 HTTP 预览或线上地址登录。');
       })
       .catch(function () {
-        show('ok', '登录成功。工具页还没做，下一步就写它。');
+        show('ok', '登录成功，但当前预览环境无法确认工具页入口。请通过本地 HTTP 预览或线上地址登录。');
       });
   }
 
