@@ -256,7 +256,8 @@ label,
 }
 
 .table-wrap {
-  overflow: hidden;
+  overflow-x: auto !important;
+  overflow-y: hidden;
 }
 
 table {
