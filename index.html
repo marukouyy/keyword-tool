@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>登录 · 关键词作战总台</title>
+<title>登录 · YIN 亚马逊运营工作台</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
@@ -169,6 +169,18 @@
   }
 </style>
 <link rel="stylesheet" href="assets/airtable-theme.css">
+<style>
+  .pitch h1 { max-width: none; margin: 12px 0 16px; text-wrap: balance; }
+  .pitch .lede { max-width: 30em; text-wrap: pretty; }
+  .pitch .steps { border-top: 1px solid #ffffff42; padding-top: 22px; margin-top: 26px; }
+  @media (max-width: 980px) {
+    .main { padding: 18px 0; gap: 16px; }
+    .pitch .steps { display: none; }
+    .pitch h1 { font-size: clamp(22px, 6vw, 32px) !important; }
+    .pitch { padding: 20px 12px !important; }
+    .pitch .lede { font-size: 14px; }
+  }
+</style>
 </head>
 <body>
 <div class="page">
@@ -176,13 +188,13 @@
   <main class="main">
     <section class="pitch">
       <div class="logo-badge">YIN</div>
-<div class="eyebrow-en">MARUKOU KEYWORD OPEATIONS</div>
-      <h1>关键词作战总台</h1>
-      <p class="lede">上传广告搜索词报表，把零散数据整理成可执行的关键词作战总表。</p>
+      <div class="eyebrow-en">MARUKOU OPERATIONS HUB</div>
+      <h1>亚马逊运营工作台</h1>
+      <p class="lede">结合运营数据与 AI 分析，找出值得优先解决的问题。</p>
       <ol class="steps">
-        <li><span class="num">01</span><span>结合关键词热度与竞争格局</span></li>
-        <li><span class="num">02</span><span>复盘自己的广告实绩</span></li>
-        <li><span class="num">03</span><span>按止损、放大、测试、守位、观察排序</span></li>
+        <li><span class="num">01</span><span>跟踪市场需求，发现增长机会</span></li>
+        <li><span class="num">02</span><span>对比竞品表现，找出流量和转化差距</span></li>
+        <li><span class="num">03</span><span>结合 AI 分析，安排下一步优化行动</span></li>
       </ol>
     </section>
 
@@ -194,7 +206,7 @@
 
       <div class="hello" id="hello">欢迎回来</div>
       <h2 id="cardTitle">登录你的账号</h2>
-      <p class="card-sub" id="cardSub">继续查看任务进度和关键词报告。</p>
+      <p class="card-sub" id="cardSub">登录后查看任务进度和运营报告。</p>
 
       <form id="form" autocomplete="on" novalidate>
         <div class="field">
@@ -221,7 +233,7 @@
   </main>
 
   <div class="foot">
-    <span>关键词作战总台</span>
+    <span>YIN · 亚马逊运营工作台</span>
     <span>仅供内部使用</span>
   </div>
 
@@ -276,7 +288,7 @@
     el.cardTitle.textContent = reg ? '创建你的账号' : '登录你的账号';
     el.cardSub.textContent = reg
       ? '注册后就能提交任务、查看报告。'
-      : '继续查看任务进度和关键词报告。';
+      : '登录后查看任务进度和运营报告。';
   }
 
   el.segLogin.addEventListener('click', function () { if (!busy) setMode('login'); });
