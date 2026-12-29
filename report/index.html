@@ -116,6 +116,7 @@
     <iframe id="frame" style="display:none" title="关键词作战总表"></iframe>
   </div>
 
+<script src="print-board.js?v=1"></script>
 <script src="../vendor/supabase.js"></script>
 <script>
 (function () {
@@ -313,6 +314,10 @@
 
   el.btnPdf.addEventListener('click', function () {
     if (el.btnPdf.disabled || el.frame.style.display !== 'block') return;
+    const doc = el.frame.contentDocument;
+    if (doc.querySelector('.sheet #body') && !doc.querySelector('#legacy[open]')) {
+      return printKeywordBoard(doc, el.btnPdf);
+    }
     el.frame.contentWindow.focus();
     el.frame.contentWindow.print();
   });
