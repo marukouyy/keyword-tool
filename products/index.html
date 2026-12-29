@@ -1,0 +1,180 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>产品信息库 · YIN</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;color:#181d26;background:#f8fafc;--line:#e0e2e6;--red:#aa2d00}aside{position:fixed;inset:0 auto 0 0;width:222px;background:white;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column}header,.row,nav,footer,.tools{display:flex;align-items:center;gap:12px}header{margin:0 4px 42px}header b{background:#181d26;color:white;padding:11px 8px;border-radius:10px}header strong{font-size:16px}small{display:block;color:#626974;font-size:12px}header small{letter-spacing:1px;font-size:9px}aside>small{margin:0 12px 10px}aside .primary{display:flex;align-items:center;gap:10px;width:100%;padding:12px}aside span{margin-left:auto;background:#ffffff28;border-radius:20px;padding:0 8px}aside p{margin:auto 8px 0;color:#626974;font-size:12px}main{margin-left:222px;padding:26px 3vw;max-width:1600px}.row,footer{justify-content:space-between;flex-wrap:wrap}.crumb{font-size:13px;color:#626974;margin-bottom:22px}button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #d9dde3;border-radius:7px;padding:9px 13px;min-width:0}button,select{cursor:pointer}button:hover{background:#f1f3f6}.primary{background:#181d26;color:white;border-color:#181d26;font-weight:600}.primary:hover{background:#333840}.new{background:var(--red);color:white;border:none;padding:12px 19px}.new:hover{background:#8b2604}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-.6px}h2{font-size:18px}p{color:#626974}section,.card{border:1px solid var(--line);background:white;border-radius:12px;overflow:hidden}section{margin-top:24px}.tools{flex-wrap:wrap;padding:16px}#q{width:300px;margin-right:auto;max-width:100%}nav{gap:20px;overflow:auto;white-space:nowrap;border-bottom:1px solid var(--line);padding:0 20px}nav button{padding:16px 3px;border:none;border-bottom:3px solid transparent;border-radius:0;color:#626974}nav .active{color:var(--red);border-color:var(--red);font-weight:bold}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}th,td{border:1px solid var(--line);border-width:1px 1px 1px 0;padding:14px}th{background:#f6f7f9;font-size:12px;font-weight:600;color:#484f5b}td{padding-block:22px}tbody tr:hover{background:#fffaf5}img,.photo{width:64px;height:64px;object-fit:contain;border-radius:9px;background:white}.photo{display:grid;place-items:center;color:#858c99;background:#f3f5f8;font-size:12px;overflow:hidden}.link{color:#1b61c9;padding:4px;border:0;background:transparent}.pill{display:inline-block;background:#d9f1e6;padding:3px 10px;color:#0a4937;border-radius:16px;font-size:12px}.draft{background:#f5e9d4;color:#87551c}.local{color:#626974;font-size:12px}.local:before{content:"●";color:#488a74;margin-right:6px}footer{padding:16px 20px;background:white}.editor{display:grid;grid-template-columns:236px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px}.card{padding:20px}.card .photo,.card img{width:100%;height:165px}.card h2{margin:16px 0 4px;overflow-wrap:anywhere}.card .row{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:13px}.card small{overflow-wrap:anywhere}.accent{border-top:5px solid var(--red)}.form{margin:0;overflow:visible}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:24px}.full{grid-column:1/-1}label{font-size:13px;font-weight:600}label input,label textarea,label select{display:block;width:100%;margin-top:6px;font-weight:400}textarea{resize:vertical;min-height:86px}input:focus,textarea:focus,select:focus{outline:2px solid #1b61c933;border-color:#1b61c9}.form footer{border-top:1px solid var(--line);position:sticky;bottom:0;border-radius:0 0 12px 12px}.empty{text-align:center;padding:62px 10px}.form nav{border-radius:12px 12px 0 0}#msg{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#181d26;color:white;border-radius:9px;padding:12px 20px;z-index:9}#msg:empty{display:none}.sub{margin-top:5px}i{font-style:normal;color:var(--red)}@media(max-width:1120px){aside{position:static;width:100%;flex-direction:row;justify-content:space-between;padding:12px}aside .primary{width:auto}header{margin:0}aside>small,aside p{display:none}main{margin:0;padding:16px}}@media(max-width:780px){.editor{display:block}.card{display:none}.fields{grid-template-columns:1fr;padding:16px}h1{font-size:23px}.tools{gap:6px}#q{width:100%}.form footer{padding:10px}nav{gap:14px}.crumb{margin-bottom:10px}}
+.fetch{padding:17px;background:#f8fafc;border:1px solid var(--line);border-radius:10px}.fetchline{display:grid;grid-template-columns:1fr 1.35fr auto;align-items:end;gap:12px;margin:10px 0}.fetchline label{min-width:0}.fetchline button{padding:10px 15px}.fetch [role=status]{font-size:13px;color:#096749;margin-top:6px}.fetchline input{text-transform:uppercase}@media(max-width:780px){.fetchline{grid-template-columns:1fr}.editor .card{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px}.card .photo,.card img{width:70px;height:70px}.card .row,.card small{display:none}.card h2{margin:0;font-size:15px}}.sectionTitle{border-bottom:1px solid var(--line);padding-bottom:8px;color:#254b83}.origin{margin-left:8px;color:#096749;font-weight:400;font-size:12px}#warn{overflow-wrap:anywhere}.fields textarea{min-height:88px}.fields textarea[data-key^="point"]{min-height:132px}</style>
+<aside><header><b>YIN</b><strong>亚马逊运营工作台<small>MARUKOU OPERATIONS HUB</small></strong></header><small>基础资料</small><button class=primary onclick="back()">▦　产品信息库<span id=count></span></button><p>仅本人可见<br>保存到当前账号</p></aside><main id=app>正在验证登录状态…</main><div role=status id=msg></div>
+<script src="../vendor/supabase.js"></script><script>
+var SUPABASE_URL = 'https://bxxxfkmcaszzvpoayqse.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_oVIkeRKNj0TZs5Qe3xosHQ_2q7g5UZn';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
+let owner,busy=false,ready=false
+function lock(flag){busy=flag;$('app').inert=flag;document.querySelector('aside').inert=flag}
+function unpack(r){return {...r.profile,_id:r.id,_revision:r.revision}}
+async function start(){
+ const {data:{user}}=await db.auth.getUser()
+ if(!user)return location.replace('../index.html')
+ owner=user.id
+ db.auth.onAuthStateChange((event,session)=>{if(!session||session.user.id!==owner){dirty=false;document.body.textContent='登录状态已变更';location.replace('../index.html')}})
+ for(let offset=0;;offset+=250){
+ const {data,error}=await db.from('product_profiles').select('id,revision,profile').eq('user_id',owner).order('created_at',{ascending:false}).order('id').range(offset,offset+249)
+ if(error)throw error
+ list.push(...data.map(unpack))
+ if(data.length<250)break
+ }
+ ready=true;back()
+}
+
+const $=id=>document.getElementById(id),e=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),stages=['新品期','成长期','成熟期','清仓期']
+
+let list=[],mode='在用',tab=0,entry=null,dirty=false,timer
+function notify(s){$('msg').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',4200)}
+
+const options=(a,v)=>a.map(x=>'<option '+(x===v?'selected':'')+'>'+e(x)+'</option>').join('')
+function dateNote(){return entry.dateWarning||''}
+const sites={US:'美国',UK:'英国',DE:'德国',CA:'加拿大',FR:'法国',IT:'意大利',ES:'西班牙',JP:'日本',AU:'澳大利亚',MX:'墨西哥',AE:'阿联酋',BR:'巴西',SA:'沙特'}
+const photo=x=>{
+const src=x.image
+return '<div class=photo>'+(src&&src.startsWith('https://')?'<img referrerpolicy=no-referrer alt="商品主图" src="'+e(src)+'" onerror="this.parentNode.textContent=&quot;主图未加载&quot;">':'暂无主图')+'</div>'}
+let tip=''
+const clean=v=>String(v??'').trim().toUpperCase()
+const names={dimensions:'产品尺寸',stars:'评分',ratings:'评分数量',delivery:'配送方式',amazonUrl:'商品链接',fba:'FBA 配送费',commission:'佣金比例',subtitle:'亮点',pack:'包装尺寸',weight:'重量',image:'主图',parent:'父 ASIN',price:'售价',currency:'币种',title:'产品标题',brand:'品牌',listed:'上架日期',description:'产品描述',...Object.fromEntries(Array.from({length:5},(_,i)=>['point'+i,'五点 '+(i+1)]))}
+function applySnapshot(data){
+ const filled=[],missing=[]
+ for(const [k,label] of Object.entries(names)){
+ const raw=data[k]??(k.startsWith('point')&&Array.isArray(data.bullets)?data.bullets[+k.slice(5)]:null)
+ const v=typeof raw==='string'||typeof raw==='number'?String(raw).trim():''
+ if(k==='listed'&&data.dateWarning)continue
+ if(k==='fba'&&(clean(entry.currency)||entry.manual.currency||entry.price)&&clean(entry.currency)!==data.currency)continue
+ if(!v){missing.push(label);continue}
+ if(clean(entry[k])||entry.manual[k])continue
+ if(k==='price'&&(!clean(data.currency)||entry.manual.currency&&!clean(entry.currency)||clean(entry.currency)&&clean(entry.currency)!==clean(data.currency)))continue
+ if(k==='currency'&&entry.price&&!filled.includes('售价'))continue
+ entry[k]=v;entry.auto[k]=data.sources?.[k]||'商品接口';filled.push(label)
+ }
+ dirty ||= filled.length>0
+ return (filled.length?'已补齐 '+filled.join('、')+'。':'已有内容已保留。')+(missing.length?' 接口未返回 '+missing.join('、')+'。':'')
+}
+
+function matches(x,i){
+ return clean(x.site)&&/^[A-Z0-9]{10}$/.test(clean(x.asin))?list.filter((y,j)=>i!==j&&clean(y.site)===clean(x.site)&&clean(y.asin)===clean(x.asin)):[]
+}
+function conflict(x,i){
+ return matches(x,i).find(y=>clean(y.store)===clean(x.store)&&y.state!=='草稿'&&!(y.state==='已归档'&&y.prev==='草稿'))
+}
+function warning(){
+ const hit=conflict(entry,idx)
+ return [hit?(hit.state==='已归档'?'同店已有归档，请恢复':'同店已有产品，请编辑')+'「'+(hit.name||hit.asin)+'」。':'',...matches(entry,idx).filter(y=>y!==hit).map(y=>(y.store||'未填店铺')+' · '+y.state+' · '+(y.name||y.asin))].join('　')
+}
+async function lookup(){
+ const asin=(entry.asin||'').trim().toUpperCase()
+ if(!entry.site||!/^[A-Z0-9]{10}$/.test(asin))return notify('请选择站点，并输入 10 位 ASIN')
+ if(busy||!confirm('西柚查询预计 2 积分。缺失资料将由 Sorftime 补充，另按账号计费。确认获取？'))return
+ entry.asin=asin
+ const site=entry.site
+ lock(true)
+ try{
+ document.querySelector('.fetch [role=status]').textContent='正在获取资料，请勿关闭页面…'
+ const {data:job,error}=await db.from('product_lookups').insert({site,asin}).select('id').single()
+ if(error){tip=error.code==='23505'?'当前账号已有查询进行中。':'提交失败，请检查登录和网络。';return}
+ for(let n=0;n<55;n++){
+ await new Promise(r=>setTimeout(r,2000))
+ const {data,error}=await db.from('product_lookups').select('status,result').eq('id',job.id).single()
+ if(error)throw error
+ if(data.status==='failed'){tip='本次未获取到可靠资料，可手动填写。';return}
+ if(data.status!=='done')continue
+ const result=data.result
+ entry.dateWarning=result.dateWarning||''
+ tip=applySnapshot(result)+' '+(result.notice||'')+' 请核实价格及费用。'
+ dirty=true
+ return
+ }
+ tip='查询仍未完成，请勿重复付费提交。'
+ }catch{tip='查询中断，请核实扣费后再试。'}finally{lock(false);render()}
+}
+function sourceBox(){
+return '<div class="full fetch"><b>按 ASIN 获取商品信息</b><div class="fetchline"><label>站点 *<select data-key="site"><option value="">选择站点</option>'+Object.entries(sites).map(([k,v])=>'<option value="'+k+'" '+(k===entry.site?'selected':'')+'>'+v+' · '+k+'</option>').join('')+'</select></label><label>ASIN *<input data-key="asin" maxlength="10" placeholder="输入 10 位 ASIN" value="'+e(entry.asin)+'"></label><button class=new onclick="lookup()">获取商品信息</button></div><small>西柚优先，Sorftime 补缺。查询会消耗额度，仅补空白，保留手填内容。店铺均为空时视为同店。</small><div role=status>'+e(tip)+'</div><div id=dateNote style="color:#954800">'+e(dateNote())+'</div><div id=warn style="color:#954800">'+e(warning())+'</div></div>'
+}
+const percent=v=>v?e(v)+'%':'—',price=x=>x.price?e(x.currency||'')+' '+Number(x.price).toFixed(2):'—'
+function productHeader(s){$('count').textContent=list.filter(x=>x.state==='在用').length;return '<div class="row crumb"><div><a href="../tool/">关键词作战总表</a>　 /　 产品信息库'+(s?'　 /　 '+s:'')+'</div><span class=local>仅本人可见</span></div>'}
+function back(){if(!ready||busy)return;if(dirty&&!confirm('放弃尚未保存的修改？'))return;dirty=false;entry=null
+$('app').innerHTML=productHeader('')+'<div class=row><div><h1>产品信息库</h1><p>管理产品资料、成本和运营目标</p></div><button class=new onclick="edit(-1)">＋ 新增产品</button></div><section><nav>'+['在用','草稿','已归档'].map((s,i)=>'<button class="'+(mode===s?'active':'')+'" onclick="mode=this.dataset.mode;back()" data-mode="'+s+'">'+(i?s:'在用产品')+'　'+list.filter(x=>x.state===s).length+'</button>').join('')+'</nav><div class=tools><input id=q type=search oninput="rows()" placeholder="搜索店铺、简称、品牌、ASIN 或 SKU"><select id=site onchange="rows()"><option value="">全部站点</option>'+options([...new Set(list.map(x=>x.site).filter(Boolean))])+'</select><select id=stage onchange="rows()"><option value="">全部阶段</option>'+options(stages)+'</select></div><div class=scroll><table><thead><tr>'+['产品 / ASIN','站点','品牌','售价','保本 ACOS','目标 ACOS','阶段','操作'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody id=tb></tbody></table></div><footer><small id=total></small><small>资料按账号独立保存</small></footer></section>';rows()}
+function rows(){let n=0;$('tb').innerHTML=list.map((x,i)=>{
+if(x.state!==mode||['site','stage'].some(k=>$(k).value&&$(k).value!==x[k])||![x.store,x.name,x.asin,x.brand,x.sku].join(' ').toLowerCase().includes($('q').value.trim().toLowerCase()))return ''
+n++;return '<tr><td><div class=row style="justify-content:start">'+photo(x)+'<div><button class=link onclick="edit('+i+')"><b>'+e(x.name||x.asin||'未命名草稿')+'</b></button><small>'+e((x.store||'未填店铺')+' · '+(x.asin||'待填 ASIN'))+'</small></div></div></td><td>'+e(x.site||'—')+'</td><td>'+e(x.brand||'—')+'</td><td>'+price(x)+'</td><td>'+percent(x.be)+'</td><td>'+percent(x.goal)+'</td><td><span class=pill>'+e(x.stage||'待填')+'</span></td><td>'+(mode==='已归档'?'':'<button class=link onclick="edit('+i+')">编辑</button>')+'<button class=link onclick="archive('+i+')">'+(mode==='已归档'?'恢复':'归档')+'</button></td></tr>'}).join('')||'<tr><td colspan=8 class=empty>没有符合条件的产品</td></tr>';$('total').textContent='共 '+n+' 条记录'}
+async function persist(next,i){
+ if(busy)return false
+ lock(true)
+ const {_id,_revision,...profile}=next[i]
+ try{
+ const table=db.from('product_profiles')
+ const op=_id?table.update({profile}).eq('id',_id).eq('user_id',owner).eq('revision',_revision):table.insert({profile})
+ const {data,error}=await op.select('id,revision,profile').single()
+ if(error){notify(error.code==='23505'?'同店同站已有此 ASIN，请检查已有或归档产品。':error.code==='PGRST116'?'档案已发生变化，请刷新后重新编辑。':'保存失败，请检查登录、网络及字段内容。');return false}
+ next[i]=unpack(data);list=next;return true
+ }catch{notify('网络异常，请刷新核对保存结果。');return false}finally{lock(false)}
+}
+async function archive(i){let x=list[i],restore=x.state==='已归档';if(!restore&&!confirm('归档这条记录？可在已归档中恢复。'))return
+if(restore&&x.prev==='在用'&&conflict(x,i))return notify('同店同站已有该 ASIN，无法重复恢复')
+let next=list.slice();next[i]={...x,state:restore?x.prev:'已归档',prev:x.state};if(await persist(next,i)){mode=next[i].state;back();notify(restore?'已恢复':'已移至归档')}}
+const tabs=['基础信息','产品画像','成本利润','Listing 资料','运营目标','核心竞品']
+const groups=[
+[['name','产品简称 *'],['store','所属店铺'],['image','商品主图链接','text','https://…'],['listed','上架日期','date'],['brand','品牌'],['sku','SKU'],['parent','父 ASIN'],['stage','产品阶段',stages],['price','商品售价','number'],['currency','币种','text','例如 USD'],['delivery','配送方式'],['amazonUrl','商品链接'],['stars','商品评分'],['ratings','评分数量'],['memo','备注','area'],['title','产品标题','area'],['subtitle','亮点','area'],...Array.from({length:5},(_,i)=>['point'+i,'五点描述 · '+(i+1),'area','未获取时可手动补充'])],
+[['kind','产品本体'],['spec','产品规格','area','型号、材质、件数、尺寸与适配范围'],['dimensions','产品尺寸（含单位）'],['pack','包装尺寸（cm）'],['weight','包装重量（g）','number'],['functions','核心功能','area'],['features','核心卖点','area'],['use','使用场景','area'],['people','目标人群','area'],['pain','用户痛点及依据','area'],['limits','不具备的功能 / 不适用场景','area'],['different','与竞品的差异','area'],['evidence','画像依据','area','记录实测结果、说明书或评论来源'],['confirmed','画像审核',['待确认','已人工确认']]],
+[['price','商品售价','number'],['currency','币种'],['cost','单件采购成本','number'],['shipping','单件头程物流费','number'],['fba','单件 FBA 配送费','number'],['extra','单件其他费用','number'],['commission','佣金比例（%）','number'],['be','保本 ACOS（%）','number'],['goal','目标 ACOS（%）','number'],['tacos','目标 TACOS（%）','number'],['profitnote','其他费用及核算说明','area']],
+[['title','产品标题','area'],['subtitle','亮点','area'],...Array.from({length:5},(_,i)=>['point'+i,'五点描述 · '+(i+1),'area']),['description','产品描述','area'],['backend','后台 Search Terms','area'],['aplus','A+ 文案','area']],
+[['stage','产品阶段',stages],['objective','当前经营目标'],['sales','目标日销量（件）','number'],['budget','每日广告预算','number'],['goal','目标 ACOS（%）','number'],['tacos','目标 TACOS（%）','number'],['allow','战略性亏损',['允许','不允许']],['loss','可接受亏损上限','number'],['from','开始日期','date'],['to','结束日期','date'],['core','核心关键词','area','每行一个'],['attack','攻坚关键词','area','每行一个'],['strategy','特殊运营要求','area']],
+[['rivals','核心竞品 ASIN','area','每行一个，按当前产品站点记录'],['why','选择依据','area'],['advantages','竞品优势','area'],['weakness','竞品劣势','area']]]
+const sections=[{name:'档案信息',price:'销售价格',title:'Listing 摘要 · 与 Listing 资料同步'}, {kind:'产品与规格',functions:'功能与卖点',use:'使用需求',limits:'适用边界与审核'}, {price:'售价与结算币种',cost:'每件费用',be:'广告指标 · 手动填写'}, {title:'产品标题与亮点',point0:'五点描述',description:'其他资料'}]
+const hints=['带 * 的字段为正式保存必填项，其他信息可以后续补充。','按实际资料填写。不确定的用途、功能和痛点请留空。','本版手动填写保本值，不自动推算利润。费用按商品币种记录。西柚费用为历史参考值，保存前请核实。','产品标题、亮点和五点描述与基础信息同步，均可独立编辑。','阶段和目标与其他标签页同步。金额沿用商品币种。','手动记录核心竞品。此处不会调用付费接口。']
+let idx
+function edit(i){if(list[i]?.state==='已归档')return notify('请先恢复归档再编辑');idx=i;tip='';entry=i<0?{image:''}:{...list[i]};entry.auto={...entry.auto};entry.manual={...entry.manual};dirty=false;tab=0;render()}
+function summary(){let x=entry;$('summary').innerHTML=photo(x)+'<h2>'+e(x.name||'待填写产品简称')+'</h2><small>'+e([x.brand,x.site,x.asin].filter(Boolean).join(' · ')||'新增档案')+'</small>'+[['售价',price(x)],['保本 ACOS',percent(x.be)],['目标 ACOS',percent(x.goal)],['产品阶段',e(x.stage||'—')]].map(([k,v])=>'<div class=row>'+k+'<b>'+v+'</b></div>').join('')}
+function render(){let title=idx<0?'新增产品':'编辑产品'
+$('app').innerHTML=productHeader(title)+'<div class=row><h1>'+title+'</h1><button onclick="back()">← 返回产品列表</button></div><div class=editor><div class="card accent" id=summary></div><section class=form><nav>'+tabs.map((t,i)=>'<button class="'+(tab===i?'active':'')+'" onclick="tab='+i+';render()">'+t+'</button>').join('')+'</nav><div class=fields><div class=full><h2>'+tabs[tab]+'</h2><p class=sub>'+hints[tab]+'</p></div>'+(tab===0?sourceBox():'')+groups[tab].map(([k,label,type,ph])=>{
+const v=entry[k]||'',attr=' data-key="'+k+'"'
+const heading=sections[tab]?.[k]
+return (heading?'<b class="full sectionTitle">'+heading+'</b>':'')+'<label class="'+(type==='area'?'full':'')+'">'+label+(entry.auto[k]?'<span class=origin>'+e(entry.auto[k]===true?'历史样本':entry.auto[k])+'</span>':'')+(Array.isArray(type)?'<select'+attr+'><option value="">请选择</option>'+options(type,v)+'</select>':type==='area'?'<textarea'+attr+' placeholder="'+(ph||'')+'">'+e(v)+'</textarea>':'<input'+attr+' type="'+(type||'text')+'" value="'+e(v)+'" placeholder="'+(ph||'')+'" step="any">')+'</label>'}).join('')+'</div><footer><small id=status>'+(dirty?'有未保存的修改':'保存范围为全部标签页')+'</small><div class=row><button onclick="back()">取消</button>'+(entry.state==='在用'?'':'<button onclick="save(true)">保存草稿</button>')+'<button class=primary onclick="save(false)">保存产品</button></div></footer></section></div>'
+summary();document.querySelector('.fields').oninput=ev=>{const el=ev.target,k=el.dataset.key
+if(['site','asin'].includes(k)&&clean(entry[k])!==clean(el.value)){
+ for(const field of Object.keys(entry.auto)){
+ delete entry[field]
+ const control=document.querySelector('[data-key="'+field+'"]')
+ if(control)control.value=''
+ }
+ entry.auto={};entry.manual={};delete entry.dateWarning
+ document.querySelectorAll('.origin').forEach(n=>n.remove())
+ tip='已清除自动带入的旧值。手填及来源不明的内容已保留，请核对六个标签页。'
+ document.querySelector('.fetch [role=status]').textContent=tip
+}else if(names[k]){
+ delete entry.auto[k];entry.manual[k]=true
+ el.parentElement?.querySelector('.origin')?.remove()
+}
+if(k==='currency'&&clean(entry.currency)!==clean(el.value)){
+ for(const fee of ['price','fba'])if(entry.auto[fee]){
+ delete entry[fee];delete entry.auto[fee]
+ const control=document.querySelector('[data-key="'+fee+'"]')
+ if(control){control.value='';control.parentElement?.querySelector('.origin')?.remove()}
+ }
+ notify('币种已修改，请核对手填金额。自动带入的售价及 FBA 费已清除。')
+}
+entry[k]=el.value
+if(tab===0){$('warn').textContent=warning();$('dateNote').textContent=dateNote()}
+dirty=true;$('status').textContent='有未保存的修改';summary()};document.querySelector('nav .active').scrollIntoView({block:'nearest',inline:'nearest'})}
+async function save(draft){
+const x={...entry,state:draft?'草稿':'在用'}
+for(const k of ['name','brand','store','site','asin','parent','currency','sku'])x[k]=(x[k]||'').trim()
+for(const k of ['site','asin','parent','currency'])x[k]=x[k].toUpperCase()
+function fail(i,s){tab=i;render();notify(s)}
+if(!draft&&(!x.name||!x.site||!x.asin))return fail(0,'请填写产品简称、站点和 ASIN')
+if(!draft&&[x.asin,x.parent].some(v=>v&&!/^[A-Z0-9]{10}$/.test(v)))return fail(0,'ASIN 应为 10 位字母或数字')
+if(!draft&&x.price&&!x.currency)return fail(0,'请补充售价币种')
+if(!draft&&conflict(x,idx))return fail(0,warning())
+if(!draft&&['extra','shipping','cost','fba','budget','loss'].some(k=>x[k])&&!x.currency)return fail(2,'请补充费用币种')
+if(x.commission&&+x.commission>100)return fail(2,'佣金比例不能超过 100%')
+for(const [i,g] of groups.entries())for(const [k,n,t] of g)if(t==='number'&&x[k]&&(+x[k]<0||!Number.isFinite(+x[k])||k==='sales'&&!Number.isInteger(+x[k])))return fail(i,'请检查'+n)
+if(x.from&&x.to&&x.from>x.to)return fail(4,'结束日期不能早于开始日期')
+let next=list.slice();if(idx<0)next.unshift(x);else next[idx]=x
+if(await persist(next,idx<0?0:idx)){dirty=false;mode=x.state;back();notify(draft?'草稿已保存':'产品已保存')}}
+window.onbeforeunload=ev=>{if(dirty||busy){ev.preventDefault();ev.returnValue=''}}
+start().catch(()=>{$('app').innerHTML='<h1>产品信息库加载失败</h1><p>请检查网络或登录状态。</p><button onclick="location.reload()">重新加载</button> <a href="../tool/">返回关键词工具</a>'})
+</script></html>
