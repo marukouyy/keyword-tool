@@ -3,12 +3,24 @@ const listingLabels={title:'产品标题',subtitle:'亮点',point0:'五点 1',po
 let suggestions=null,portraitMessage=''
 function clearPortrait(){suggestions=null;portraitMessage=''}
 function portraitPanel(){
- const rows=portraitFields.filter(k=>suggestions?.[k]).map(k=>{
-  const item=suggestions[k],label=groups[1].find(row=>row[0]===k)[1]
+ const rows=suggestions?portraitFields.map(k=>{
+  const label=groups[1].find(row=>row[0]===k)[1]
   const filled=!!clean(entry[k])
-  return '<div class="proposal"><label><input type="checkbox" data-suggestion="'+k+'" '+(filled?'disabled':'')+'> '+label+(filled?' · 已填写，保留原值':'')+'</label><p>'+e(item.text)+'</p><small>'+e(listingLabels[item.source])+' · '+e(item.quote)+'</small></div>'
- }).join('')
- return '<section class="full fetch ai"><div class=row><b>AI 产品画像</b><button class=new onclick="generatePortrait()">生成画像初稿</button></div><small>使用标题、亮点、五点、描述及 Search Terms。豆包按量计费，生成后由你选择填入。</small><div role=status>'+e(portraitMessage)+'</div>'+rows+(rows?'<div class=row><button onclick="clearPortrait();render()">放弃初稿</button><button class=primary onclick="acceptPortrait()">填入选中项</button></div>':'')+'</section>'
+  const points=suggestions[k]?.points||[]
+  const body=points.map((item,i)=>{
+   const inferred=item.level==='inferred'
+   const term=item.term?'<span class="term" lang="en">'+e(item.term)+'</span>':''
+   return '<label class="point"><input type="checkbox" data-suggestion="'+k+'" data-index="'+i+'" '+(filled?'disabled':'')+'><span><span class="grade '+(inferred?'infer':'')+'">'+(inferred?'AI 推断':'原文明确')+'</span>'+e(item.text)+term+'<small>'+e(listingLabels[item.source])+' · '+e(item.quote)+'</small></span></label>'
+  }).join('')
+  return '<div class="proposal"><b>'+e(label)+'</b>'+(filled?' <small>已填写，保留原值</small>':'')+(body||'<small class="gap">信息不足 · 暂无可核对的建议</small>')+'</div>'
+ }).join(''):''
+ return '<section class="full fetch ai"><div class=row><b>AI 产品画像</b><button class=new onclick="generatePortrait()">生成画像初稿</button></div><small>按要点审核中文建议和英文术语。仅使用 Listing 文案和 Search Terms，豆包按量计费。</small><div role=status>'+e(portraitMessage)+'</div>'+rows+(rows?'<div class=row><button onclick="clearPortrait();render()">放弃初稿</button><button class=primary onclick="acceptPortrait()">填入选中项</button></div>':'')+'</section>'
+}
+function portraitProof(k){
+ const value=entry.portraitEvidence?.[k]
+ if(!value)return ''
+ if(!Array.isArray(value))return '<small class=proof>'+e(value)+'</small>'
+ return '<span class=proof>'+value.map((v,i)=>'<small>'+(i+1)+' · '+(v.level==='inferred'?'AI 推断':'原文明确')+' · '+e(listingLabels[v.source])+' · '+e(v.quote)+'</small>').join('')+'</span>'
 }
 async function generatePortrait(){
  if(busy)return
@@ -29,8 +41,9 @@ async function generatePortrait(){
    if(error)throw error
    if(data.status==='failed'){portraitMessage=data.result?.error||'任务未完成，请核实后再试。';return}
    if(data.status==='done'){
+    if(data.result?.version!==2){portraitMessage='返回格式不匹配，请刷新页面后核实，勿重复提交。';return}
     suggestions=data.result.items
-    portraitMessage='请逐条核对原文，勾选需要的建议。未选内容不会保存。'
+    portraitMessage='原文明确表示 Listing 有此表述，不代表经过实测。请核对英文术语及推断，只勾选认可的内容。'
     return
    }
   }
@@ -38,12 +51,21 @@ async function generatePortrait(){
  }catch{portraitMessage='网络中断，未自动重试。'}finally{lock(false);render()}
 }
 function acceptPortrait(){
- const picked=[...document.querySelectorAll('[data-suggestion]:checked')].map(el=>el.dataset.suggestion).filter(k=>suggestions?.[k]&&!clean(entry[k]))
- if(!picked.length)return notify('请勾选至少一个仍为空白的字段')
- entry.portraitEvidence={...entry.portraitEvidence}
- for(const k of picked){
-  const item=suggestions[k]
-  entry[k]=item.text;entry.auto[k]='豆包初稿';entry.portraitEvidence[k]=listingLabels[item.source]+' · '+item.quote
+ const picked=new Map()
+ for(const box of document.querySelectorAll('[data-suggestion]:checked')){
+  const k=box.dataset.suggestion,item=suggestions?.[k]?.points?.[box.dataset.index]
+  if(!portraitFields.includes(k)||!item||clean(entry[k]))continue
+  if(!picked.has(k))picked.set(k,[])
+  picked.get(k).push(item)
  }
- entry.confirmed='待确认';dirty=true;clearPortrait();render();notify('已填入 '+picked.length+' 项，请核对后保存。')
+ if(!picked.size)return notify('请勾选空白字段下的建议')
+ entry.portraitEvidence={...entry.portraitEvidence}
+ let n=0
+ for(const [k,items] of picked){
+  entry[k]=items.map(item=>(items.length>1?'• ':'')+(item.level==='inferred'?'[AI 推断] ':'')+item.text+(item.term?'（'+item.term+'）':'')).join('\n')
+  entry.auto[k]='豆包初稿'
+  entry.portraitEvidence[k]=items
+  n+=items.length
+ }
+ entry.confirmed='待确认';dirty=true;clearPortrait();render();notify('已填入 '+n+' 条，请核对后手动保存。')
 }
