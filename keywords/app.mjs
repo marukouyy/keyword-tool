@@ -283,6 +283,11 @@ async function open(i) {
   tab = 0;
   activeRoot = "";
   notify("正在核对广告来源…");
+  d.ownBrands = [
+    ...new Set(
+      d.ids.map((id) => pid(id)?.profile.brand).filter((x) => x?.trim()),
+    ),
+  ];
   let next = structuredClone(d),
     count = 0;
   for (let offset = 0; ; offset += 25) {
@@ -407,6 +412,12 @@ function expand(q) {
         "近似尺寸",
       ].indexOf(r.type);
       if ((k >= 0 && ck("c" + k)) || ["标准化", "固定短语"].includes(r.type)) {
+        if (
+          d.rules.some(
+            (b) => b.type === "禁止合并" && b.raw === r.raw && b.std === r.std,
+          )
+        )
+          continue;
         terms.add(normalize(r.std));
         terms.add(normalize(r.raw));
       }
@@ -508,6 +519,7 @@ function move(state) {
   for (const i of selected) {
     const w = n.words[i];
     if (w.locked) throw Error("请先取消选择已锁定的词");
+    w.manualState = true;
     w.state = state;
     if (state) w.core = false;
   }
@@ -770,7 +782,8 @@ function roots() {
     '</div><div class=tools id=rf><input id=rq placeholder="搜索词根、分类或原词">' +
     (view === 0
       ? fld("group", "", "全部属性", ["全部属性", ...groups, "待归类"]) +
-        check("near", "包含近似尺寸")
+        check("near", "包含近似尺寸") +
+        check("typo", "包含已确认错拼", true)
       : view === 1
         ? check("hide", "隐藏虚词", true)
         : fld("length", "", "全部长度", [
@@ -797,6 +810,7 @@ function tree() {
       if (!map.has(key)) map.set(key, []);
       map.get(key).push({ w, h });
     };
+    if (!view && !ck("typo") && spelling(w) === "已确认错拼") continue;
     const sem = w.tags.map(([g, b, raw, s]) => ({
       a: groups[g],
       b,
@@ -931,8 +945,14 @@ function rule(i) {
 function changeRule(i, r, undo = false) {
   const n = structuredClone(d),
     old = n.rules[i];
-  if (undo) n.rules = n.undo;
-  else {
+  if (undo) {
+    if (
+      n.rules.some((x) => x.locked) &&
+      !confirm("撤销可能改变已锁定的词典规则，确认人工变更？")
+    )
+      return;
+    n.rules = n.undo;
+  } else {
     if (old?.locked && !confirm("规则已锁定，确认人工解除锁定后变更？")) return;
     if (!r) n.rules.splice(i, 1);
     else n.rules[i < 0 ? n.rules.length : i] = r;
@@ -1013,7 +1033,7 @@ function review(action, i) {
   for (const j of ids) {
     const w = n.words[j];
     if (action === "hold") {
-      w.why = "暂缓 · " + w.why;
+      w.why = "暂缓 · " + (w.why || "待确认").replace(/^暂缓 · /, "");
       continue;
     }
     if (action === "reject") {

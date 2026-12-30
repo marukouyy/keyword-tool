@@ -111,9 +111,73 @@ export function rulesFor(w, d) {
       );
     }
   }
-  w.applied = a.filter(
-    (r, i) => a.findIndex((x) => r.raw === x.raw && x.std === r.std) === i,
-  );
+  const block = d.rules.filter((r) => r.type === "禁止合并" && r.active);
+  for (const [re, std, g, sub] of [
+    [
+      /\b(?:with|without)\s+(?:handles?|screws?|storage box)\b/gi,
+      null,
+      "产品结构",
+      "组成部件",
+    ],
+    [
+      /\bquick[ -]release\b/gi,
+      "quick release（快速释放）",
+      "产品功能",
+      "释放方式",
+    ],
+    [/\bnon[ -]slip\b/gi, "non slip（防滑）", "痛点需求", "防止问题"],
+    [/\beasy to use\b/gi, "easy to use（易用）", "购买偏好", "便利性"],
+    [/\bfor beginners\b/gi, "beginners（新手）", "目标人群", "经验水平"],
+    [
+      /\bright angle clamps?\b/gi,
+      "right angle clamps（直角夹）",
+      "产品本体",
+      "产品名称",
+    ],
+    [/\b(?:red|black|white|blue|grey|gray)\b/gi, null, "产品外观", "颜色"],
+    [
+      /\b(?:\d+(?:\.\d+)?\s*[-–]\s*\d+(?:\.\d+)?|(?:up to|over|less than|at least)\s+\d+(?:\.\d+)?)\s*(?:inch(?:es)?|in|mm|cm)\b/gi,
+      null,
+      "产品规格",
+      "尺寸范围",
+    ],
+    [
+      /\b\d+(?:\.\d+)?\s*[×x]\s*\d+(?:\.\d+)?\s*(?:inch(?:es)?|in|mm|cm)\b/gi,
+      null,
+      "产品规格",
+      "复合尺寸",
+    ],
+    [/\b\d+\s+packs? of \d+\b/gi, null, "产品规格", "复合包装"],
+    [
+      /\b\d+\s+(?:pairs?|sets?|pieces?|pcs|screws?|clamps?)\b/gi,
+      null,
+      "产品规格",
+      "数量对象待确认",
+    ],
+  ])
+    for (const hit of w.term.matchAll(re)) {
+      if (!a.some((x) => x.raw === hit[0]))
+        add(hit[0], std || normalize(hit[0]), g, sub);
+    }
+  w.applied = a
+    .filter(
+      (x) =>
+        !block.some(
+          (b) =>
+            normalize(b.raw) === normalize(x.raw) &&
+            normalize(b.std) === normalize(x.std),
+        ),
+    )
+    .filter(
+      (r, i) => a.findIndex((x) => r.raw === x.raw && x.std === r.std) === i,
+    );
+  if (!w.reviewed && !w.brand && d.ownBrands?.length) {
+    const own = d.ownBrands.filter((s) => literalHits(w.term, s).length);
+    if (own.length) {
+      w.brand = own.join(", ");
+      w.b = "自有品牌";
+    }
+  }
   if (!w.reviewed && !w.brand)
     for (const b of d.brands) {
       if (
@@ -149,6 +213,22 @@ export function mergeFeed(d, f) {
       rulesFor(w, d);
       d.words.push(w);
       map.set(w.term, w);
+    }
+    if (
+      w.state === 1 &&
+      !w.locked &&
+      !w.reviewed &&
+      !w.manualState &&
+      good &&
+      !["无关", "中相关", "弱相关"].includes(w.r) &&
+      w.a?.[f.profile_id]?.[0] !== "硬性冲突"
+    ) {
+      w.r = "强相关";
+      w.state = 0;
+      w.conflict = false;
+      w.why = "后续同 ASIN 成交已核实";
+    } else if (t.orders > 0 && !w.locked && !w.reviewed && !good) {
+      w.conflict = true;
     }
     w.sources.push({
       id: f.profile_id,
