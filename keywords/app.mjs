@@ -142,6 +142,7 @@ async function load() {
   } = await db.auth.getUser();
   if (!u) return location.replace("../");
   user = u;
+  window.yinSidebar("keywords",u,db,home);
   db.auth.onAuthStateChange((_, s) => {
     if (s?.user.id !== user.id) location.replace("../");
   });
@@ -165,9 +166,9 @@ function home() {
   notify("");
   $("count").textContent = libs.length;
   $("app").innerHTML =
-    '<div class="row crumb">基础资料 / 关键词资料库 ' +
+    '<div class="row crumb">关键词库 ' +
     pill("US · 本人可见") +
-    "</div><div class=row><div><h1>关键词资料库</h1><p>按产品组管理关键词，分别核对各 ASIN 的匹配情况。</p></div>" +
+    "</div><div class=row><div><h1>关键词库</h1><p>按产品组管理关键词，分别核对各 ASIN 的匹配情况。</p></div>" +
     btn("＋ 创建关键词库", "new", "new") +
     '</div><section><div class=tools><input id=q type=search placeholder="搜索词库、店铺或 ASIN"></div><div id=result></div></section>';
   $("q").oninput = list;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>工具 · 关键词作战总台</title>
+<title>关键词作战 · YIN</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
@@ -182,22 +182,10 @@
 <link rel="stylesheet" href="../assets/airtable-theme.css">
 </head>
 <body>
-<div class="wrap">
-
-  <div class="top">
-    <div class="brand">
-      <div class="logo">YIN</div>
-      <strong>MARUKOU KEYWORD OPEATIONS</strong>
-      <a href="../keywords/" style="color:inherit;white-space:nowrap">关键词资料库</a> <a href="../products/" style="display:inline-block;color:inherit;font-weight:600;white-space:nowrap;padding:6px 10px;border:1px solid currentColor;border-radius:7px;text-decoration:none">产品信息库</a>
-    </div>
-    <div class="user">
-      <span class="mail" id="whoami">—</span>
-      <button id="logout" type="button">退出</button>
-    </div>
-  </div>
-
-  <div style="height:26px"></div>
-
+<link rel="stylesheet" href="../assets/sidebar.css"><script src="../assets/sidebar.js"></script>
+<aside id="yin"><div id="yinAccount"><span id="whoami"></span><button id="logout" type="button">退出</button></div></aside>
+<main id="yinTool"><div class="wrap">
+  <div class="yinTitle">Listing 增长 / 关键词作战<h1>关键词作战</h1></div>
   <!-- 提交 -->
   <section class="card">
     <h2>提交一个新任务</h2><select id="profileSelect" aria-label="关联产品档案" style="width:100%;padding:12px;margin-top:10px;border:1px solid #ddd;border-radius:8px"><option value="">手动填写 · 不关联产品</option></select><div id="kwTargets" class="subnote"></div>
@@ -291,8 +279,7 @@
     </div>
   </section>
 
-</div>
-
+</div></main>
 <script src="../vendor/supabase.js"></script>
 <script>
 (function () {
@@ -701,6 +688,7 @@
     var session = res && res.data && res.data.session;
     if (!session) { location.replace('../index.html'); return; }
     user = session.user;
+    window.yinSidebar('tool',user,sb);
     loadProfiles();
     el.whoami.textContent = user.email || '';
     // 记住上次用的 ASIN，省得每次敲

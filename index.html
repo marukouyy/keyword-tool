@@ -307,17 +307,23 @@
     if (!on) el.submit.textContent = (mode === 'login' ? '登录' : '注册');
   }
 
-  // 登录成功后检查工具页入口；file:// 本地预览无法发起 HEAD 请求时给出准确提示
-  function afterAuth() {
+  // 登录成功后检查工作台入口；file:// 本地预览无法发起 HEAD 请求时给出准确提示
+  function afterAuth(user) {
+    let target = 'products/';
+    try {
+      const last = localStorage.getItem('yin:module:' + user.id);
+      if (last === 'keywords' || last === 'tool') target = last + '/';
+      if (/^plan[2-6]$/.test(last)) target = 'tool/#' + last;
+    } catch {}
     lock(false);
-    show('ok', '登录成功，正在进入工具页…');
-    fetch('tool/', { method: 'HEAD', cache: 'no-store' })
+    show('ok', '登录成功，正在进入工作台…');
+    fetch(target.split('#')[0], { method: 'HEAD', cache: 'no-store' })
       .then(function (r) {
-        if (r && r.ok) location.replace('tool/');
-        else show('ok', '登录成功，但当前预览环境无法确认工具页入口。请通过本地 HTTP 预览或线上地址登录。');
+        if (r && r.ok) location.replace(target);
+        else show('ok', '登录成功，但当前预览环境无法确认工作台入口。请通过本地 HTTP 预览或线上地址登录。');
       })
       .catch(function () {
-        show('ok', '登录成功，但当前预览环境无法确认工具页入口。请通过本地 HTTP 预览或线上地址登录。');
+        show('ok', '登录成功，但当前预览环境无法确认工作台入口。请通过本地 HTTP 预览或线上地址登录。');
       });
   }
 
@@ -361,7 +367,7 @@
         show('ok', '注册成功。请去邮箱点确认链接，然后回来登录。');
         return;
       }
-      afterAuth();
+      afterAuth(res.data.session.user);
     }).catch(function (err) {
       lock(false);
       show('err', friendly(err));
@@ -369,7 +375,7 @@
   });
 
   sb.auth.getSession().then(function (res) {
-    if (res && res.data && res.data.session) afterAuth();
+    if (res && res.data && res.data.session) afterAuth(res.data.session.user);
   }).catch(function () {});
 })();
 </script>
