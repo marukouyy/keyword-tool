@@ -188,7 +188,7 @@
     <div class="brand">
       <div class="logo">YIN</div>
       <strong>MARUKOU KEYWORD OPEATIONS</strong>
-      <a href="../products/" style="display:inline-block;color:inherit;font-weight:600;white-space:nowrap;padding:6px 10px;border:1px solid currentColor;border-radius:7px;text-decoration:none">产品信息库</a>
+      <a href="../keywords/" style="color:inherit;white-space:nowrap">关键词资料库</a> <a href="../products/" style="display:inline-block;color:inherit;font-weight:600;white-space:nowrap;padding:6px 10px;border:1px solid currentColor;border-radius:7px;text-decoration:none">产品信息库</a>
     </div>
     <div class="user">
       <span class="mail" id="whoami">—</span>
@@ -200,7 +200,7 @@
 
   <!-- 提交 -->
   <section class="card">
-    <h2>提交一个新任务</h2>
+    <h2>提交一个新任务</h2><select id="profileSelect" aria-label="关联产品档案" style="width:100%;padding:12px;margin-top:10px;border:1px solid #ddd;border-radius:8px"><option value="">手动填写 · 不关联产品</option></select><div id="kwTargets" class="subnote"></div>
     <p class="hint">输入商品 ASIN，上传广告搜索词报表。工人接手后会自动跑完，你在这里看状态就行。</p>
 
     <div class="row">
@@ -433,6 +433,27 @@
     if (!isFinite(n) || n <= 0 || n > 10000) return NaN;
     return +n.toFixed(2);
   }
+  const profileSelect=document.getElementById('profileSelect'),kwTargets=document.getElementById('kwTargets');
+  async function loadProfiles(){
+    const [p,l]=await Promise.all([sb.from('product_profiles').select('id,profile,asin').eq('site','US'),sb.from('keyword_libraries').select('id,name:data->>name,ids:data->ids')]);
+    if(p.error||l.error){kwTargets.textContent='档案加载失败，可手动提交原有任务';return}
+    for(const r of p.data.filter(r=>r.profile.state==='在用'))profileSelect.add(new Option([r.profile.name,r.profile.store,r.asin].join(' · '),r.id))
+    profileSelect.onchange=function(){
+      kwTargets.replaceChildren();const rec=p.data.find(x=>x.id===this.value)
+      el.asin.readOnly=!!rec
+      if(!rec){el.asin.value='';el.pname.value='';stage='成熟期';paintStage();checkReady();return}
+      const x=rec.profile
+      el.asin.value=rec.asin;el.pname.value=x.name;el.price.value=x.price||'';el.tacos.value=x.goal||'';el.bacos.value=x.be||''
+      stage=['新品期','成熟期','老品期'].includes(x.stage)?x.stage:''
+      paintStage();checkReady()
+      kwTargets.textContent='档案阶段：'+(x.stage||'未填')+'。'+(!stage?'请手动选择本次策略。':'')+'勾选要同步的词库（可多选）'
+      for(const a of l.data.filter(a=>a.ids.includes(rec.id))){
+        const label=document.createElement('label'),input=document.createElement('input')
+        input.type='checkbox';input.style.width='auto';input.value=a.id
+        label.append(input,' '+a.name);label.style.display='block';kwTargets.append(label)
+      }
+    }
+  }
   function checkReady() {
     el.submit.disabled = busy || !picked || asinValue().length < 9;
   }
@@ -459,6 +480,8 @@
   /* ---------- 提交 ---------- */
   el.submit.addEventListener('click', function () {
     if (busy) return;
+    if(!stage){show('err','当前档案阶段没有对应策略，请明确选择本次分析策略');return}
+    const kw_profile=profileSelect.value||null,kw_libraries=Array.from(kwTargets.querySelectorAll(':checked'),x=>x.value)
     var asin = asinValue();
     if (!nameValue()) {
       show('err', '先填「产品名称」，报告和列表都靠它区分，别只留 ASIN。');
@@ -499,7 +522,7 @@
         // 2) 再写任务单，状态=待处理（工人只认这个状态）
         return sb.from('tasks').insert({
           id: id,
-          user_id: user.id,
+          user_id: user.id, kw_profile, kw_libraries,
           product_name: nameValue(),
           asin: asin,
           stage: stage,
@@ -678,6 +701,7 @@
     var session = res && res.data && res.data.session;
     if (!session) { location.replace('../index.html'); return; }
     user = session.user;
+    loadProfiles();
     el.whoami.textContent = user.email || '';
     // 记住上次用的 ASIN，省得每次敲
     try {

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>关键词资料库 · YIN</title>
+  <link rel="stylesheet" href="base.css" />
+  <style>
+    aside a {
+      display: block;
+    }
+    aside button {
+      margin-bottom: 8px;
+    }
+    #notice {
+      color: #953810;
+      margin-bottom: 10px;
+    }
+    #pick {
+      max-height: 40vh;
+      overflow: auto;
+    }
+    label.inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      font-weight: 400;
+    }
+    #pick label.inline {
+      display: flex;
+    }
+    #pick [hidden] {
+      display: none !important;
+    }
+    details {
+      padding: 11px 16px;
+      border-top: 1px solid var(--line);
+    }
+    summary {
+      cursor: pointer;
+    }
+    details[open] > summary {
+      color: var(--red);
+      margin-bottom: 10px;
+    }
+    textarea {
+      width: 100%;
+      height: 130px;
+    }
+    .tagline {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    }
+    #panel td {
+      padding: 13px;
+      max-width: 350px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    #panel .link,
+    .raw {
+      white-space: pre-wrap;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    #panel .link {
+      font-weight: 600;
+    }
+    #panel select {
+      width: auto;
+      margin: 0;
+    }
+    #panel .tools {
+      border-bottom: 1px solid var(--line);
+    }
+    #panel .primary {
+      background: #181d26;
+      color: white;
+    }
+    nav button {
+      flex-shrink: 0;
+    }
+    #form > label {
+      margin: 10px 0;
+    }
+    #error {
+      max-width: 70%;
+      word-break: break-all;
+    }
+    mark {
+      background: #ffeaac;
+    }
+    #form .scroll {
+      max-height: 42vh;
+    }
+    #review {
+      width: auto;
+    }
+    #modal {
+      width: min(920px, 96vw);
+    }
+    @media (max-width: 700px) {
+      .tagline {
+        grid-template-columns: 1fr 1fr;
+      }
+      #panel td {
+        min-width: 100px;
+      }
+      aside a {
+        padding: 6px;
+      }
+    }
+  </style>
+  <aside>
+    <header>
+      <b>YIN</b
+      ><strong>亚马逊运营工作台<small>MARUKOU OPERATIONS HUB</small></strong>
+    </header>
+    <small>基础资料</small><a href="../products/">▦　产品信息库</a
+    ><button class="primary" data-act="home">
+      ▤　关键词资料库<span id="count"></span></button
+    ><a href="../tool/">↗　Listing 诊断</a>
+    <p>美国站 · 仅本人可见<br />新增付费判断已关闭</p>
+  </aside>
+  <main id="detail">
+    <div id="notice" role="status">正在验证登录状态…</div>
+    <div id="app"></div>
+  </main>
+  <dialog id="modal"><form id="form"></form></dialog>
+  <script src="../vendor/supabase.js"></script>
+  <script>
+    window.project = "https://bxxxfkmcaszzvpoayqse.supabase.co";
+    window.publicKey = "sb_publishable_oVIkeRKNj0TZs5Qe3xosHQ_2q7g5UZn";
+  </script>
+  <script type="module" src="./app.mjs"></script>
+</html>
